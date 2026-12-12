@@ -1,0 +1,21 @@
+ProductID,ProductName,Category,UnitCost,RetailPrice
+SKU001,Classic Potato Chips,Chips,0.45,1.75
+SKU002,BBQ Potato Chips,Chips,0.45,1.75
+SKU003,Cheese Puffs,Chips,0.5,1.75
+SKU004,Pretzels,Chips,0.4,1.5
+SKU005,Chocolate Bar,Candy,0.7,2.0
+SKU006,Peanut Butter Cups,Candy,0.75,2.0
+SKU007,Fruit Gummies,Candy,0.55,1.75
+SKU008,Mint Gum,Candy,0.6,1.5
+SKU009,Granola Bar,Healthy,0.55,2.0
+SKU010,Trail Mix,Healthy,0.9,2.5
+SKU011,Protein Bar,Healthy,1.2,3.25
+SKU012,Cola 20oz,Drinks,0.85,2.5
+SKU013,Diet Cola 20oz,Drinks,0.85,2.5
+SKU014,Bottled Water,Drinks,0.3,1.75
+SKU015,Sports Drink,Drinks,0.95,2.75
+SKU016,Energy Drink,Drinks,1.4,3.5
+SKU017,Iced Coffee Can,Drinks,1.25,3.25
+SKU018,Cookies Pack,Pastry,0.65,2.0
+SKU019,Honey Bun,Pastry,0.6,1.75
+SKU020,Crackers & Cheese,Snacks,0.55,1.75

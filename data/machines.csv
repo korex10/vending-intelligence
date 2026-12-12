@@ -1,0 +1,10 @@
+MachineID,PlatformID,LocationName,LocationType,InstallDate
+M01,P1,Riverside Office Park - Lobby,Office,2025-01-15
+M02,P1,Northgate Fitness Center,Gym,2025-02-01
+M03,P1,Maple Street Apartments,Residential,2025-02-20
+M04,P1,Eastside Auto Repair,Workplace,2025-03-10
+M05,P1,Lakeview Community College - Library,School,2025-03-25
+M06,P1,Central Hospital - Staff Lounge,Healthcare,2025-04-05
+M07,P1,Pine Ridge Warehouse - Break Room,Workplace,2025-05-01
+M08,P1,Downtown Laundromat,Retail,2025-06-15
+M09,P2,Westfield Mall - Food Court,Retail,2025-04-20

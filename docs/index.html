@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vending Intelligence System | Akorede Iheanacho</title>
+<meta name="claude:search" content="A portfolio case study of a vending business intelligence system: cloud data sync, owner dashboard, restock planning and buying. Includes an interactive demo dashboard on fictional data with KPIs, monthly trend, machine and product profit rankings, a sales heatmap and restock recommendations. Clean light design with blue charts.">
+<style>
+:root{--ink:#14213d;--sub:#5b6473;--line:#e4e7ec;--bg:#f6f7f9;--card:#fff;--acc:#1f6feb;--acc2:#0e9f6e;--warn:#d97706;--bad:#dc2626;--soft:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(135deg,#14213d 0%,#1f3a6b 60%,#1f6feb 100%);color:#fff;padding:56px 0 44px}
+.hero .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.hero h1{font-size:clamp(28px,4.5vw,44px);line-height:1.1;margin:10px 0 14px}
+.hero p{max-width:760px;font-size:17px;opacity:.92;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;font-size:13px}
+.byline{margin-top:22px;font-size:14px;opacity:.9}
+.byline a{color:#fff}
+nav.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{padding:14px 12px;font-size:14px;color:var(--sub);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+nav.tabs a:hover{color:var(--ink);border-color:var(--acc)}
+section{padding:40px 0 8px}
+h2{font-size:24px;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:780px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card h3{font-size:16px;margin:0 0 4px}
+.card .sub{font-size:13px;color:var(--sub);margin:0 0 12px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.kpi .l{font-size:13px;color:var(--sub)}
+.todo{margin-top:12px;background:var(--soft);border-left:3px solid var(--acc);padding:10px 12px;border-radius:8px;font-size:14px}
+.todo b{color:var(--acc)}
+.feat h3{display:flex;gap:8px;align-items:center}
+.feat .ico{width:30px;height:30px;border-radius:8px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.feat p{margin:0;font-size:14px;color:#323a46}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.flow .step{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.flow .step b{display:block;font-size:14px}
+.flow .step span{font-size:13px;color:var(--sub)}
+.flow .arrow{align-self:center;color:var(--acc);font-size:20px}
+.demo-note{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+svg text{font-family:inherit}
+.chart,.spark{width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--sub);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+.up{background:#dcfce7;color:#166534}.down{background:#fee2e2;color:#991b1b}.flat{background:#f1f5f9;color:#334155}
+.tw{overflow-x:auto}
+#tip{position:fixed;pointer-events:none;background:#14213d;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:50;max-width:240px}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+@media(max-width:640px){.flow .arrow{display:none}.flow .step{flex-basis:100%}}
+footer{padding:36px 0 50px;color:var(--sub);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:#fff;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Portfolio case study &middot; Business intelligence &amp; automation</div>
+    <h1>Vending Intelligence System</h1>
+    <p>A cloud system I built for a 9-machine vending operator. It pulls sales from two vending platforms into one place every few minutes and turns them into clear decisions: what to restock, when to visit each machine, what to buy and where, and which products earn the most.</p>
+    <div class="pills"><span class="pill">Power BI</span><span class="pill">SQL</span><span class="pill">Python</span><span class="pill">Google Apps Script</span><span class="pill">REST APIs</span><span class="pill">Google Sheets</span><span class="pill">AI-assisted development</span></div>
+    <div class="byline">Built by <b>Akorede Iheanacho</b>, assisted with AI &middot; PL-300 Power BI Data Analyst &middot; <a href="mailto:korex1010@gmail.com">korex1010@gmail.com</a></div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap">
+  <a href="#built">What I built</a><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#restock">Restock planning</a><a href="#products">Products</a><a href="#skills">Skills</a>
+</div></nav>
+
+<main class="wrap">
+<section id="built">
+  <h2>What I built</h2>
+  <p class="lead">The owner was paying for a third-party reporting tool and exporting files by hand from two separate vending platforms. I replaced that with one system that updates itself in the cloud, with no computer left running.</p>
+  <div class="grid g3">
+    <div class="card feat"><h3><span class="ico">&#8635;</span>Automatic cloud sync</h3><p>Pulls sales, stock and restock records from both platforms every few minutes into Google Sheets, using Google Apps Script and the platforms' APIs. Replaced manual exports and a paid reporting subscription.</p></div>
+    <div class="card feat"><h3><span class="ico">&#9638;</span>One owner dashboard</h3><p>Sales, profit and stock for all 9 machines in one view: a home page of key numbers, alerts, a restocks view and daily sales by machine.</p></div>
+    <div class="card feat"><h3><span class="ico">&#10004;</span>Restock planning</h3><p>Restock lists based on each product's recent sales, so the driver loads what is actually selling. The demo below shows how visit frequency can be set per machine.</p></div>
+    <div class="card feat"><h3><span class="ico">&#36;</span>Smarter buying</h3><p>A buy list sized from recent sales, with extra cover for items that ran out, ready to fill the supplier cart for the owner to approve.</p></div>
+    <div class="card feat"><h3><span class="ico">&#9888;</span>Missing-stock check</h3><p>A ledger for the high-value machine that compares units loaded, sold and still in the machine, aisle by aisle, to flag stock that disappears without a sale.</p></div>
+    <div class="card feat"><h3><span class="ico">&#9998;</span>Decisions, not just charts</h3><p>Built around the owner's questions: what to restock, what to drop, where profit comes from. In the demo below, every chart ends with a plain next step.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p class="lead">Simple, low-cost parts that run on their own. The real data stays private, so the demo below uses a fictional dataset with the same structure.</p>
+  <div class="flow">
+    <div class="step"><b>2 vending platforms</b><span>Snack and drink machines on one platform, a specialty machine on another</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>API sync (Apps Script)</b><span>Runs in Google's cloud on a timer, with sign-in safeguards</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Google Sheets model</b><span>Clean tables for sales, stock, restocks, products and machines</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Dashboards &amp; lists</b><span>Owner app and Power BI: profit, restock plan, buy list, alerts</span></div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>Live demo</h2>
+  <div class="demo-note"><b>Sample data.</b> This demo runs on a sample dataset built to match the real system: 9 machines on 2 platforms, 20 products and <span id="txn"></span> transactions (<span id="period"></span>). The business and its real figures are kept private.</div>
+  <div class="grid g4" id="kpis"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Monthly profit by machine</h3><p class="sub">Each line is one machine on its own scale; the dot marks its best month, the ring its worst. Hover for values.</p><div id="c-month" class="spark"></div>
+      <div class="todo"><b>What to do:</b> <span id="todo-month"></span></div></div>
+    <div class="card"><h3>Profit by machine</h3><p class="sub">Last 90 days vs the 90 days before</p><div class="tw"><table id="t-mach"></table></div>
+      <div class="todo"><b>What to do:</b> <span id="todo-mach"></span></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>When people buy</h3><p class="sub">Units sold by day of week and hour</p><div id="c-heat" class="chart"></div>
+      <div class="todo"><b>What to do:</b> Restock early in the day, before the 11 AM&ndash;2 PM lunch peak, and favor Monday or Friday mornings for the busiest sites. Weekends are the quietest days, so they are the cheapest time to skip a visit.</div></div>
+    <div class="card"><h3>Profit by category</h3><p class="sub">Share of gross profit</p><div id="c-cat" class="chart"></div>
+      <div class="todo"><b>What to do:</b> <span id="todo-cat"></span></div></div>
+  </div>
+</section>
+
+<section id="restock">
+  <h2>Restock planning</h2>
+  <p class="lead">Instead of visiting every machine on the same schedule, each machine's visit frequency comes from how fast its fastest slot empties, using the last 28 days of sales.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Suggested visits per machine</h3><p class="sub">Days until the first slot runs out, from a full machine</p><div class="tw"><table id="t-visit"></table></div>
+      <div class="todo"><b>What to do:</b> <span id="todo-visit"></span></div></div>
+    <div class="card"><h3>Slots running out fast</h3><p class="sub">Full slot empties in under 7 days</p><div class="tw"><table id="t-fast"></table></div>
+      <div class="todo"><b>What to do:</b> Give these products a second slot or a larger coil, so the machine lasts until its next planned visit.</div>
+      <h3 style="margin-top:18px">Slow movers to swap out</h3><p class="sub">Selling fewer than 1 unit a week per slot</p><div class="tw"><table id="t-slow"></table></div>
+      <div class="todo"><b>What to do:</b> Replace these with a top-profit product for that location, like <span id="swap"></span>.</div></div>
+  </div>
+</section>
+
+<section id="products">
+  <h2>Products ranked by profit</h2>
+  <p class="lead">Best sellers by units are not always the best earners. This ranks every product by gross profit for the year.</p>
+  <div class="card"><div class="seg" id="seg"><button data-k="profit" class="on">Profit</button><button data-k="units">Units</button><button data-k="margin">Margin</button></div><div id="prod-legend" style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#5b6473;margin:2px 0 10px"></div><div id="c-prod" class="chart"></div>
+    <div class="todo"><b>What to do:</b> <span id="todo-prod"></span></div></div>
+</section>
+
+<section id="skills">
+  <h2>Skills shown</h2>
+  <div class="skills"><span>Data modeling (star schema)</span><span>Power BI &amp; DAX</span><span>SQL</span><span>Python (pandas)</span><span>REST API integration</span><span>Google Apps Script automation</span><span>KPI design</span><span>Inventory &amp; restock analytics</span><span>Data quality &amp; reconciliation</span><span>Stakeholder requirements</span><span>AI-assisted development (Claude, ChatGPT), reviewed and tested</span></div>
+</section>
+</main>
+<footer><div class="wrap">Built by Akorede Iheanacho, assisted with AI. Demo figures come from a sample dataset; the real business data is private. &middot; <a href="mailto:korex1010@gmail.com">korex1010@gmail.com</a> &middot; (614) 305-0219</div></footer>
+
+<script>
+const D={"kpi": {"revenue": 88762.5, "profit": 59085.75, "margin": 0.6657, "units": 40404, "avg_ticket": 2.2, "machines": 9, "products": 20, "days": 365, "restock_spend": 29676.75, "start": "2025-12-01", "end": "2026-11-30"}, "monthly": [{"Month": "2025-12", "rev": 6438.0, "profit": 4292.75, "units": 2967}, {"Month": "2026-01", "rev": 6869.5, "profit": 4584.5, "units": 3134}, {"Month": "2026-02", "rev": 6167.75, "profit": 4102.75, "units": 2802}, {"Month": "2026-03", "rev": 7243.5, "profit": 4818.05, "units": 3290}, {"Month": "2026-04", "rev": 7481.25, "profit": 4978.95, "units": 3408}, {"Month": "2026-05", "rev": 7994.75, "profit": 5320.35, "units": 3653}, {"Month": "2026-06", "rev": 7501.75, "profit": 4994.25, "units": 3429}, {"Month": "2026-07", "rev": 7709.25, "profit": 5126.85, "units": 3499}, {"Month": "2026-08", "rev": 8380.75, "profit": 5584.05, "units": 3806}, {"Month": "2026-09", "rev": 8031.75, "profit": 5349.5, "units": 3643}, {"Month": "2026-10", "rev": 7742.5, "profit": 5138.95, "units": 3500}, {"Month": "2026-11", "rev": 7201.75, "profit": 4794.8, "units": 3273}], "machines": [{"MachineID": "M09", "LocationName": "Westfield Mall - Food Court", "LocationType": "Retail", "PlatformName": "VendPlatform B", "rev": 15985.0, "profit": 10611.2, "units": 7263, "margin": 0.6638, "profit_per_day": 29.0718, "p_last90": 2853.35, "p_prev90": 2766.55, "trend": 0.0314}, {"MachineID": "M06", "LocationName": "Central Hospital - Staff Lounge", "LocationType": "Healthcare", "PlatformName": "VendPlatform A", "rev": 12425.5, "profit": 8365.05, "units": 5913, "margin": 0.6732, "profit_per_day": 22.9179, "p_last90": 2143.55, "p_prev90": 2242.75, "trend": -0.0442}, {"MachineID": "M01", "LocationName": "Riverside Office Park - Lobby", "LocationType": "Office", "PlatformName": "VendPlatform A", "rev": 11369.25, "profit": 7531.85, "units": 4963, "margin": 0.6625, "profit_per_day": 20.6352, "p_last90": 1824.35, "p_prev90": 2005.5, "trend": -0.0903}, {"MachineID": "M05", "LocationName": "Lakeview Community College - Library", "LocationType": "School", "PlatformName": "VendPlatform A", "rev": 10527.75, "profit": 7018.7, "units": 4765, "margin": 0.6667, "profit_per_day": 19.2293, "p_last90": 2064.85, "p_prev90": 1215.35, "trend": 0.699}, {"MachineID": "M02", "LocationName": "Northgate Fitness Center", "LocationType": "Gym", "PlatformName": "VendPlatform A", "rev": 10234.75, "profit": 6869.15, "units": 4503, "margin": 0.6712, "profit_per_day": 18.8196, "p_last90": 1691.6, "p_prev90": 1902.1, "trend": -0.1107}, {"MachineID": "M07", "LocationName": "Pine Ridge Warehouse - Break Room", "LocationType": "Workplace", "PlatformName": "VendPlatform A", "rev": 9681.5, "profit": 6454.9, "units": 4417, "margin": 0.6667, "profit_per_day": 17.6847, "p_last90": 1593.3, "p_prev90": 1801.7, "trend": -0.1157}, {"MachineID": "M04", "LocationName": "Eastside Auto Repair", "LocationType": "Workplace", "PlatformName": "VendPlatform A", "rev": 6687.5, "profit": 4405.85, "units": 3145, "margin": 0.6588, "profit_per_day": 12.0708, "p_last90": 1022.25, "p_prev90": 1252.05, "trend": -0.1835}, {"MachineID": "M03", "LocationName": "Maple Street Apartments", "LocationType": "Residential", "PlatformName": "VendPlatform A", "rev": 6676.0, "profit": 4338.7, "units": 2977, "margin": 0.6499, "profit_per_day": 11.8868, "p_last90": 1084.6, "p_prev90": 1184.95, "trend": -0.0847}, {"MachineID": "M08", "LocationName": "Downtown Laundromat", "LocationType": "Retail", "PlatformName": "VendPlatform A", "rev": 5175.25, "profit": 3490.35, "units": 2458, "margin": 0.6744, "profit_per_day": 9.5626, "p_last90": 834.05, "p_prev90": 970.75, "trend": -0.1408}], "products": [{"ProductName": "Sports Drink", "Category": "Drinks", "UnitCost": 0.95, "RetailPrice": 2.75, "rev": 7661.5, "profit": 5014.8, "units": 2786, "margin": 0.6545, "unit_profit": 1.8}, {"ProductName": "Cola 20oz", "Category": "Drinks", "UnitCost": 0.85, "RetailPrice": 2.5, "rev": 7595.0, "profit": 5012.7, "units": 3038, "margin": 0.66, "unit_profit": 1.65}, {"ProductName": "Energy Drink", "Category": "Drinks", "UnitCost": 1.4, "RetailPrice": 3.5, "rev": 7801.5, "profit": 4680.9, "units": 2229, "margin": 0.6, "unit_profit": 2.1}, {"ProductName": "Granola Bar", "Category": "Healthy", "UnitCost": 0.55, "RetailPrice": 2.0, "rev": 5800.0, "profit": 4205.0, "units": 2900, "margin": 0.725, "unit_profit": 1.45}, {"ProductName": "Peanut Butter Cups", "Category": "Candy", "UnitCost": 0.75, "RetailPrice": 2.0, "rev": 6542.0, "profit": 4088.75, "units": 3271, "margin": 0.625, "unit_profit": 1.25}, {"ProductName": "Fruit Gummies", "Category": "Candy", "UnitCost": 0.55, "RetailPrice": 1.75, "rev": 5759.25, "profit": 3949.2, "units": 3291, "margin": 0.6857, "unit_profit": 1.2}, {"ProductName": "Chocolate Bar", "Category": "Candy", "UnitCost": 0.7, "RetailPrice": 2.0, "rev": 5866.0, "profit": 3812.9, "units": 2933, "margin": 0.65, "unit_profit": 1.3}, {"ProductName": "Protein Bar", "Category": "Healthy", "UnitCost": 1.2, "RetailPrice": 3.25, "rev": 5382.0, "profit": 3394.8, "units": 1656, "margin": 0.6308, "unit_profit": 2.05}, {"ProductName": "Iced Coffee Can", "Category": "Drinks", "UnitCost": 1.25, "RetailPrice": 3.25, "rev": 5378.75, "profit": 3310.0, "units": 1655, "margin": 0.6154, "unit_profit": 2.0}, {"ProductName": "Classic Potato Chips", "Category": "Chips", "UnitCost": 0.45, "RetailPrice": 1.75, "rev": 3720.5, "profit": 2763.8, "units": 2126, "margin": 0.7429, "unit_profit": 1.3}, {"ProductName": "Cheese Puffs", "Category": "Chips", "UnitCost": 0.5, "RetailPrice": 1.75, "rev": 3508.75, "profit": 2506.25, "units": 2005, "margin": 0.7143, "unit_profit": 1.25}, {"ProductName": "Honey Bun", "Category": "Pastry", "UnitCost": 0.6, "RetailPrice": 1.75, "rev": 3668.0, "profit": 2410.4, "units": 2096, "margin": 0.6571, "unit_profit": 1.15}, {"ProductName": "Diet Cola 20oz", "Category": "Drinks", "UnitCost": 0.85, "RetailPrice": 2.5, "rev": 3505.0, "profit": 2313.3, "units": 1402, "margin": 0.66, "unit_profit": 1.65}, {"ProductName": "Cookies Pack", "Category": "Pastry", "UnitCost": 0.65, "RetailPrice": 2.0, "rev": 3382.0, "profit": 2282.85, "units": 1691, "margin": 0.675, "unit_profit": 1.35}, {"ProductName": "Bottled Water", "Category": "Drinks", "UnitCost": 0.3, "RetailPrice": 1.75, "rev": 2751.0, "profit": 2279.4, "units": 1572, "margin": 0.8286, "unit_profit": 1.45}, {"ProductName": "Trail Mix", "Category": "Healthy", "UnitCost": 0.9, "RetailPrice": 2.5, "rev": 3295.0, "profit": 2108.8, "units": 1318, "margin": 0.64, "unit_profit": 1.6}, {"ProductName": "BBQ Potato Chips", "Category": "Chips", "UnitCost": 0.45, "RetailPrice": 1.75, "rev": 2129.75, "profit": 1582.1, "units": 1217, "margin": 0.7429, "unit_profit": 1.3}, {"ProductName": "Pretzels", "Category": "Chips", "UnitCost": 0.4, "RetailPrice": 1.5, "rev": 1846.5, "profit": 1354.1, "units": 1231, "margin": 0.7333, "unit_profit": 1.1}, {"ProductName": "Mint Gum", "Category": "Candy", "UnitCost": 0.6, "RetailPrice": 1.5, "rev": 1843.5, "profit": 1106.1, "units": 1229, "margin": 0.6, "unit_profit": 0.9}, {"ProductName": "Crackers & Cheese", "Category": "Snacks", "UnitCost": 0.55, "RetailPrice": 1.75, "rev": 1326.5, "profit": 909.6, "units": 758, "margin": 0.6857, "unit_profit": 1.2}], "categories": [{"Category": "Drinks", "rev": 34692.75, "profit": 22611.1, "units": 12682}, {"Category": "Candy", "rev": 20010.75, "profit": 12956.95, "units": 10724}, {"Category": "Healthy", "rev": 14477.0, "profit": 9708.6, "units": 5874}, {"Category": "Chips", "rev": 11205.5, "profit": 8206.25, "units": 6579}, {"Category": "Pastry", "rev": 7050.0, "profit": 4693.25, "units": 3787}, {"Category": "Snacks", "rev": 1326.5, "profit": 909.6, "units": 758}], "heat": [[0, 6, 81], [0, 7, 147], [0, 8, 280], [0, 9, 385], [0, 10, 467], [0, 11, 577], [0, 12, 674], [0, 13, 581], [0, 14, 528], [0, 15, 525], [0, 16, 443], [0, 17, 374], [0, 18, 305], [0, 19, 247], [0, 20, 140], [0, 21, 138], [0, 22, 75], [1, 6, 75], [1, 7, 167], [1, 8, 307], [1, 9, 406], [1, 10, 456], [1, 11, 537], [1, 12, 656], [1, 13, 603], [1, 14, 558], [1, 15, 586], [1, 16, 449], [1, 17, 406], [1, 18, 300], [1, 19, 213], [1, 20, 154], [1, 21, 146], [1, 22, 65], [2, 6, 70], [2, 7, 153], [2, 8, 284], [2, 9, 362], [2, 10, 445], [2, 11, 559], [2, 12, 720], [2, 13, 625], [2, 14, 558], [2, 15, 578], [2, 16, 458], [2, 17, 396], [2, 18, 291], [2, 19, 202], [2, 20, 158], [2, 21, 157], [2, 22, 77], [3, 6, 89], [3, 7, 137], [3, 8, 276], [3, 9, 392], [3, 10, 452], [3, 11, 646], [3, 12, 720], [3, 13, 643], [3, 14, 529], [3, 15, 528], [3, 16, 411], [3, 17, 389], [3, 18, 313], [3, 19, 214], [3, 20, 155], [3, 21, 151], [3, 22, 62], [4, 6, 67], [4, 7, 163], [4, 8, 315], [4, 9, 379], [4, 10, 451], [4, 11, 656], [4, 12, 735], [4, 13, 656], [4, 14, 506], [4, 15, 586], [4, 16, 462], [4, 17, 375], [4, 18, 291], [4, 19, 230], [4, 20, 169], [4, 21, 150], [4, 22, 68], [5, 6, 79], [5, 7, 158], [5, 8, 285], [5, 9, 316], [5, 10, 407], [5, 11, 519], [5, 12, 626], [5, 13, 497], [5, 14, 423], [5, 15, 447], [5, 16, 408], [5, 17, 334], [5, 18, 281], [5, 19, 186], [5, 20, 138], [5, 21, 148], [5, 22, 60], [6, 6, 51], [6, 7, 135], [6, 8, 229], [6, 9, 300], [6, 10, 336], [6, 11, 456], [6, 12, 532], [6, 13, 437], [6, 14, 387], [6, 15, 399], [6, 16, 333], [6, 17, 295], [6, 18, 241], [6, 19, 178], [6, 20, 97], [6, 21, 111], [6, 22, 65]], "payments": {"Card": 22226, "Mobile Pay": 10173, "Cash": 8005}, "slots_total": 137, "fast": [{"LocationName": "Westfield Mall - Food Court", "ProductName": "Fruit Gummies", "SlotCapacity": 12, "per_day": 2.14, "days_to_empty": 5.6}, {"LocationName": "Westfield Mall - Food Court", "ProductName": "Peanut Butter Cups", "SlotCapacity": 12, "per_day": 2.0, "days_to_empty": 6.0}, {"LocationName": "Lakeview Community College - Library", "ProductName": "Fruit Gummies", "SlotCapacity": 12, "per_day": 1.96, "days_to_empty": 6.11}, {"LocationName": "Westfield Mall - Food Court", "ProductName": "Honey Bun", "SlotCapacity": 12, "per_day": 1.96, "days_to_empty": 6.11}, {"LocationName": "Westfield Mall - Food Court", "ProductName": "Sports Drink", "SlotCapacity": 12, "per_day": 1.93, "days_to_empty": 6.22}], "slow": [{"LocationName": "Maple Street Apartments", "ProductName": "Crackers & Cheese", "SlotCapacity": 12, "per_day": 0.11, "profit28": 3.6}, {"LocationName": "Northgate Fitness Center", "ProductName": "Cookies Pack", "SlotCapacity": 12, "per_day": 0.14, "profit28": 5.4}], "visits": [{"MachineID": "M01", "LocationName": "Riverside Office Park - Lobby", "min_days": 7.3, "med_days": 14.61, "units_day": 11.82}, {"MachineID": "M02", "LocationName": "Northgate Fitness Center", "min_days": 7.15, "med_days": 17.68, "units_day": 10.93}, {"MachineID": "M03", "LocationName": "Maple Street Apartments", "min_days": 10.5, "med_days": 25.85, "units_day": 8.29}, {"MachineID": "M04", "LocationName": "Eastside Auto Repair", "min_days": 10.18, "med_days": 22.4, "units_day": 7.93}, {"MachineID": "M05", "LocationName": "Lakeview Community College - Library", "min_days": 6.11, "med_days": 12.06, "units_day": 14.11}, {"MachineID": "M06", "LocationName": "Central Hospital - Staff Lounge", "min_days": 8.2, "med_days": 11.59, "units_day": 14.68}, {"MachineID": "M07", "LocationName": "Pine Ridge Warehouse - Break Room", "min_days": 7.81, "med_days": 15.27, "units_day": 11.46}, {"MachineID": "M08", "LocationName": "Downtown Laundromat", "min_days": 15.27, "med_days": 33.6, "units_day": 6.18}, {"MachineID": "M09", "LocationName": "Westfield Mall - Food Court", "min_days": 5.6, "med_days": 9.21, "units_day": 23.54}], "recon": [{"MachineID": "M01", "loaded": 4963, "sold": 4963, "LocationName": "Riverside Office Park - Lobby", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M02", "loaded": 4503, "sold": 4503, "LocationName": "Northgate Fitness Center", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M03", "loaded": 2977, "sold": 2977, "LocationName": "Maple Street Apartments", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M04", "loaded": 3145, "sold": 3145, "LocationName": "Eastside Auto Repair", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M05", "loaded": 4765, "sold": 4765, "LocationName": "Lakeview Community College - Library", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M06", "loaded": 5913, "sold": 5913, "LocationName": "Central Hospital - Staff Lounge", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M07", "loaded": 4417, "sold": 4417, "LocationName": "Pine Ridge Warehouse - Break Room", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M08", "loaded": 2458, "sold": 2458, "LocationName": "Downtown Laundromat", "gap": 0, "gap_pct": 0.0}, {"MachineID": "M09", "loaded": 7263, "sold": 7263, "LocationName": "Westfield Mall - Food Court", "gap": 0, "gap_pct": 0.0}], "months": ["2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "mm": [{"id": "M01", "name": "Riverside Office Park - Lobby", "vals": [599.1, 595.15, 555.4, 620.55, 632.15, 613.0, 634.9, 742.6, 685.65, 650.85, 663.3, 539.2]}, {"id": "M02", "name": "Northgate Fitness Center", "vals": [504.55, 530.55, 438.3, 537.5, 548.9, 639.75, 636.0, 610.7, 712.9, 593.2, 594.45, 522.35]}, {"id": "M03", "name": "Maple Street Apartments", "vals": [302.15, 307.75, 329.7, 343.0, 332.65, 411.8, 396.4, 422.9, 399.0, 353.05, 376.9, 363.4]}, {"id": "M04", "name": "Eastside Auto Repair", "vals": [348.2, 319.45, 303.05, 352.25, 368.1, 393.05, 428.65, 459.95, 403.4, 362.7, 343.0, 324.05]}, {"id": "M05", "name": "Lakeview Community College - Library", "vals": [444.95, 643.6, 586.45, 717.7, 605.95, 707.0, 226.85, 225.25, 753.15, 768.55, 711.3, 627.95]}, {"id": "M06", "name": "Central Hospital - Staff Lounge", "vals": [622.7, 633.9, 567.95, 661.75, 687.65, 724.6, 747.55, 742.05, 814.9, 749.1, 784.5, 628.4]}, {"id": "M07", "name": "Pine Ridge Warehouse - Break Room", "vals": [498.0, 489.0, 446.15, 468.5, 543.3, 542.45, 632.0, 671.75, 549.1, 600.9, 514.85, 498.9]}, {"id": "M08", "name": "Downtown Laundromat", "vals": [250.65, 268.75, 239.7, 287.5, 291.05, 324.95, 313.25, 341.65, 331.8, 286.4, 290.95, 263.7]}, {"id": "M09", "name": "Westfield Mall - Food Court", "vals": [722.45, 796.35, 636.05, 829.3, 969.2, 963.75, 978.65, 910.0, 934.15, 984.75, 859.7, 1026.85]}]};
+const $=s=>document.querySelector(s), tip=$('#tip');
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US'), pct=v=>(v*100).toFixed(1)+'%';
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(ev.clientX+12,innerWidth-250);tip.style.left=x+'px';tip.style.top=(ev.clientY+12)+'px'}
+function hideTip(){tip.style.opacity=0}
+function hookTip(node,html){node.addEventListener('mousemove',e=>showTip(e,html));node.addEventListener('mouseleave',hideTip);node.addEventListener('touchstart',e=>showTip(e.touches[0],html),{passive:true})}
+const K=D.kpi;
+$('#txn').textContent=K.units.toLocaleString('en-US');
+const fmtD=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+$('#period').textContent=fmtD(K.start)+' to '+fmtD(K.end);
+[[usd(K.revenue),'Revenue (12 months)'],[usd(K.profit),'Gross profit'],[pct(K.margin),'Gross margin'],[K.units.toLocaleString('en-US'),'Items sold'],['$'+K.avg_ticket.toFixed(2),'Average sale'],[usd(K.profit/K.machines),'Profit per machine']].forEach(([v,l])=>{
+  const c=document.createElement('div');c.className='card kpi';c.innerHTML='<div class="v"></div><div class="l"></div>';c.querySelector('.v').textContent=v;c.querySelector('.l').textContent=l;$('#kpis').appendChild(c)});
+
+function monthChart(){
+  const box=$('#c-month');box.innerHTML='';const W=Math.max(box.clientWidth,280),n=D.months.length,lw=Math.min(200,W*0.44),vw=58,sw=W-lw-vw,rh=30;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${D.mm.length*rh+18}`,width:W,height:D.mm.length*rh+18},box);
+  const rows=[...D.mm].sort((a,b)=>b.vals.reduce((x,y)=>x+y,0)-a.vals.reduce((x,y)=>x+y,0));
+  rows.forEach((r,ri)=>{const y0=ri*rh,mx=Math.max(...r.vals),mn=Math.min(...r.vals),x=i=>lw+4+i*(sw-8)/(n-1),y=v=>y0+rh-6-(v-mn)/(mx-mn||1)*(rh-12);
+    const t=el('text',{x:lw-8,y:y0+rh/2+4,'text-anchor':'end','font-size':12,fill:'#14213d'},svg);t.textContent=r.name.split(' - ')[0].replace('Community ','');
+    el('line',{x1:lw,x2:lw+sw,y1:y0+rh-1,y2:y0+rh-1,stroke:'#eef0f3'},svg);
+    el('path',{d:r.vals.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join(''),fill:'none',stroke:'#1f6feb','stroke-width':2},svg);
+    const bi=r.vals.indexOf(mx),wi=r.vals.indexOf(mn);el('circle',{cx:x(bi),cy:y(mx),r:3.5,fill:'#0e9f6e'},svg);el('circle',{cx:x(wi),cy:y(mn),r:3.5,fill:'#fff',stroke:'#dc2626','stroke-width':1.5},svg);
+    const tot=el('text',{x:W-2,y:y0+rh/2+4,'text-anchor':'end','font-size':12,fill:'#5b6473'},svg);tot.textContent=usd(r.vals.reduce((a,b)=>a+b,0));
+    r.vals.forEach((v,i)=>{const h=el('rect',{x:x(i)-(sw/n)/2,y:y0,width:sw/n,height:rh,fill:'transparent'},svg);
+      hookTip(h,`<b>${r.name}</b><br>${new Date(D.months[i]+'-15').toLocaleDateString('en-US',{month:'long',year:'numeric'})}: ${usd(v)} profit`)});});
+  const yb=D.mm.length*rh+14;[0,n-1].forEach(i=>{const t=el('text',{x:lw+4+i*(sw-8)/(n-1),y:yb,'text-anchor':i?'end':'start','font-size':11,fill:'#5b6473'},svg);t.textContent=new Date(D.months[i]+'-15').toLocaleDateString('en-US',{month:'short',year:'2-digit'})});
+}
+(function(){const col=D.mm.find(r=>/College/.test(r.name)),mall=D.mm.find(r=>/Mall/.test(r.name));
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,mi=m=>D.months.indexOf(m);
+ const summer=avg([col.vals[mi('2026-06')],col.vals[mi('2026-07')]]),rest=avg(col.vals.filter((v,i)=>!['2026-06','2026-07'].includes(D.months[i])));
+ $('#todo-month').textContent=`The college machine drops ${Math.round((1-summer/rest)*100)}% in June and July while classes are out: load it light and visit less over summer, then restock heavily for the fall semester. The mall machine finished the year at its best month (${usd(mall.vals[mall.vals.length-1])}), so it's the first candidate for a second machine.`;})();
+
+// machines table
+(function(){const t=$('#t-mach');t.innerHTML='<thead><tr><th>Machine</th><th class="n">Profit</th><th class="n">Margin</th><th class="n">90-day trend</th></tr></thead>';const b=document.createElement('tbody');
+D.machines.forEach(r=>{const tr=document.createElement('tr');const tr_=r.trend;const cls=tr_>0.03?'up':tr_<-0.03?'down':'flat';
+ tr.innerHTML=`<td></td><td class="n">${usd(r.profit)}</td><td class="n">${pct(r.margin)}</td><td class="n"><span class="tag ${cls}">${tr_>0?'+':''}${(tr_*100).toFixed(0)}%</span></td>`;tr.cells[0].textContent=r.LocationName;b.appendChild(tr)});t.appendChild(b);
+ const top=D.machines[0],grow=[...D.machines].sort((a,b)=>b.trend-a.trend)[0],fall=[...D.machines].sort((a,b)=>a.trend-b.trend)[0];
+ $('#todo-mach').textContent=`${top.LocationName} earns the most (${usd(top.profit)}), so protect it with more frequent visits. ${grow.LocationName.split(' - ')[0]} is up ${(grow.trend*100).toFixed(0)}% as the semester picks up: add capacity there. ${fall.LocationName} is down ${Math.abs(fall.trend*100).toFixed(0)}%: review its product mix before renewing the placement.`;})();
+
+function heat(){
+  const box=$('#c-heat');box.innerHTML='';const W=Math.max(box.clientWidth,280);const hrs=[];for(let h=6;h<=22;h++)hrs.push(h);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const m={l:36,t:6,b:22},cw=(W-m.l)/hrs.length,ch=24,H=m.t+ch*7+m.b;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H},box);const map={};let mx=0;D.heat.forEach(([d,h,v])=>{map[d+'-'+h]=v;mx=Math.max(mx,v)});
+  days.forEach((dn,d)=>{const t=el('text',{x:m.l-6,y:m.t+d*ch+16,'text-anchor':'end','font-size':11,fill:'#5b6473'},svg);t.textContent=dn;
+   hrs.forEach((h,i)=>{const v=map[d+'-'+h]||0;const a=0.06+0.94*(v/mx);const r=el('rect',{x:m.l+i*cw+1,y:m.t+d*ch+1,width:cw-2,height:ch-2,rx:3,fill:`rgba(31,111,235,${a.toFixed(3)})`},svg);
+    const lab=h%12==0?12:h%12;hookTip(r,`<b>${dn} ${lab}${h<12?' AM':' PM'}</b><br>${v.toLocaleString()} items sold`)})});
+  hrs.forEach((h,i)=>{if(i%3==0){const t=el('text',{x:m.l+i*cw+cw/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'#5b6473'},svg);t.textContent=(h%12==0?12:h%12)+(h<12?'a':'p')}});
+}
+function cat(){
+  const box=$('#c-cat');box.innerHTML='';const W=Math.max(box.clientWidth,280),data=D.categories,tot=data.reduce((a,b)=>a+b.profit,0),bh=26,H=data.length*(bh+10)+4;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H},box);const lw=72,vw=110;
+  data.forEach((d,i)=>{const y=i*(bh+10);const t=el('text',{x:0,y:y+17,'font-size':12,fill:'#14213d'},svg);t.textContent=d.Category;
+   const w=(W-lw-vw)*(d.profit/data[0].profit);const r=el('rect',{x:lw,y,width:Math.max(w,2),height:bh,rx:5,fill:'#0e9f6e'},svg);
+   const v=el('text',{x:lw+w+6,y:y+17,'font-size':12,fill:'#5b6473'},svg);v.textContent=usd(d.profit)+' · '+pct(d.profit/tot);
+   hookTip(r,`<b>${d.Category}</b><br>Profit ${usd(d.profit)} (${pct(d.profit/tot)})<br>Revenue ${usd(d.rev)}<br>${d.units.toLocaleString()} items`)});
+  $('#todo-cat').textContent=`${data[0].Category} bring in ${pct(data[0].profit/tot)} of profit. Keep drink slots full first on every visit, and give the most coil space to ${data[0].Category.toLowerCase()} and ${data[1].Category.toLowerCase()}.`;
+}
+// visits
+(function(){const t=$('#t-visit');t.innerHTML='<thead><tr><th>Machine</th><th class="n">Days to first empty slot</th><th class="n">Visits</th></tr></thead>';const b=document.createElement('tbody');
+ let weekly=0;const rows=[...D.visits].sort((a,b)=>a.min_days-b.min_days);
+ rows.forEach(r=>{const per=r.min_days<7?Math.ceil(7/r.min_days):(r.min_days>=14?0.5:1);weekly+=per;const tr=document.createElement('tr');
+  tr.innerHTML=`<td></td><td class="n">${r.min_days.toFixed(1)}</td><td class="n">${per==0.5?'Every 2 weeks':per+'x a week'}</td>`;tr.cells[0].textContent=r.LocationName;b.appendChild(tr)});t.appendChild(b);
+ const twice=rows.filter(r=>r.min_days<7).map(r=>r.LocationName.split(' - ')[0]);const rare=rows.filter(r=>r.min_days>=14).map(r=>r.LocationName);
+ $('#todo-visit').textContent=`${twice.join(' and ')} need two visits a week. ${rare.join(', ')} can go every two weeks. That's about ${weekly.toFixed(1)} stops a week, set by actual demand rather than a fixed route.`;})();
+function simpleTable(sel,head,rows){const t=$(sel);t.innerHTML='<thead><tr>'+head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')+'</tr></thead>';const b=document.createElement('tbody');rows.forEach(r=>{const tr=document.createElement('tr');r.forEach((c,i)=>{const td=document.createElement('td');if(head[i][1])td.className=head[i][1];td.textContent=c;tr.appendChild(td)});b.appendChild(tr)});t.appendChild(b)}
+simpleTable('#t-fast',[['Machine'],['Product'],['Per day','n'],['Days to empty','n']],D.fast.map(r=>[r.LocationName.split(' - ')[0],r.ProductName,r.per_day.toFixed(1),r.days_to_empty.toFixed(1)]));
+simpleTable('#t-slow',[['Machine'],['Product'],['Per week','n']],D.slow.map(r=>[r.LocationName.split(' - ')[0],r.ProductName,(r.per_day*7).toFixed(1)]));
+$('#swap').textContent=D.products.slice(0,2).map(p=>p.ProductName).join(' or ');
+
+let pk='profit';
+function prod(){
+  const box=$('#c-prod');box.innerHTML='';const W=Math.max(box.clientWidth,280);const data=[...D.products].sort((a,b)=>b[pk]-a[pk]);const bh=20,gap=6,lw=Math.min(150,W*0.36),vw=70,H=data.length*(bh+gap);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H},box);const mx=data[0][pk];const col={Drinks:'#1f6feb',Candy:'#e11d48',Chips:'#d97706',Healthy:'#0e9f6e',Pastry:'#7c3aed',Snacks:'#0891b2'};
+  data.forEach((d,i)=>{const y=i*(bh+gap);const t=el('text',{x:lw-8,y:y+14,'text-anchor':'end','font-size':12,fill:'#14213d'},svg);t.textContent=d.ProductName;
+   const w=(W-lw-vw)*(d[pk]/mx);const r=el('rect',{x:lw,y,width:Math.max(w,2),height:bh,rx:4,fill:col[d.Category]||'#64748b'},svg);
+   const v=el('text',{x:lw+w+6,y:y+14,'font-size':12,fill:'#5b6473'},svg);v.textContent=pk=='margin'?pct(d.margin):pk=='units'?d.units.toLocaleString():usd(d.profit);
+   hookTip(r,`<b>${d.ProductName}</b> (${d.Category})<br>Profit ${usd(d.profit)}<br>${d.units.toLocaleString()} sold<br>Margin ${pct(d.margin)}<br>Cost $${d.UnitCost.toFixed(2)} &rarr; price $${d.RetailPrice.toFixed(2)}`)});
+}
+Object.entries({Drinks:'#1f6feb',Candy:'#e11d48',Chips:'#d97706',Healthy:'#0e9f6e',Pastry:'#7c3aed',Snacks:'#0891b2'}).forEach(([k,c])=>{const s=document.createElement('span');s.innerHTML='<i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:'+c+'"></i>';s.appendChild(document.createTextNode(k));$('#prod-legend').appendChild(s)});
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');pk=b.dataset.k;prod()});
+(function(){const p=D.products,top=p[0],ch=[...p].sort((a,b)=>b.units-a.units)[0],low=p[p.length-1];
+ const bestMargin=[...p].sort((a,b)=>b.margin-a.margin)[0];
+ $('#todo-prod').textContent=`${top.ProductName} earns the most profit (${usd(top.profit)}) even though ${ch.ProductName} sells more units (${ch.units.toLocaleString()}). ${bestMargin.ProductName} has the best margin (${pct(bestMargin.margin)}), so give it a slot in every machine. ${low.ProductName} earns the least: cut it to one slot or drop it.`;})();
+function drawAll(){monthChart();heat();cat();prod()}
+drawAll();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,150)});
+</script>
+</body>
+</html>
