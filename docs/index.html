@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vending Intelligence System | Akorede Iheanacho</title>
+<meta name="description" content="Working demo of a vending operations app built by Akorede Iheanacho: sales, restocking, pricing, buying and a ranked list of what to do next. Runs on made-up data.">
+<meta property="og:title" content="Vending Intelligence System | Akorede Iheanacho">
+<meta property="og:description" content="Open the working app: every number ends in something to do.">
+<meta property="og:image" content="https://korex10.github.io/vending-intelligence/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6feb'/%3E%3Cpath d='M17 5 8 18h7l-1 9 10-13h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14213d;--sub:#5b6473;--line:#e4e7ec;--bg:#f6f7f9;--card:#fff;--acc:#1f6feb;--acc2:#0e9f6e;--warn:#d97706;--bad:#dc2626;--soft:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(135deg,#14213d 0%,#1f3a6b 60%,#1f6feb 100%);color:#fff;padding:56px 0 44px}
+.hero .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.hero h1{font-size:clamp(28px,4.5vw,44px);line-height:1.1;margin:10px 0 14px}
+.hero p{max-width:760px;font-size:17px;opacity:.92;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;font-size:13px}
+.byline{margin-top:22px;font-size:14px;opacity:.9}
+.byline a{color:#fff}
+nav.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{padding:14px 12px;font-size:14px;color:var(--sub);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+nav.tabs a:hover{color:var(--ink);border-color:var(--acc)}
+section{padding:40px 0 8px}
+h2{font-size:24px;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 20px;max-width:780px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card h3{font-size:16px;margin:0 0 4px}
+.card .sub{font-size:13px;color:var(--sub);margin:0 0 12px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.kpi .l{font-size:13px;color:var(--sub)}
+.todo{margin-top:12px;background:var(--soft);border-left:3px solid var(--acc);padding:10px 12px;border-radius:8px;font-size:14px}
+.todo b{color:var(--acc)}
+.feat h3{display:flex;gap:8px;align-items:center}
+.feat .ico{width:30px;height:30px;border-radius:8px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.feat p{margin:0;font-size:14px;color:#323a46}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.flow .step{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.flow .step b{display:block;font-size:14px}
+.flow .step span{font-size:13px;color:var(--sub)}
+.flow .arrow{align-self:center;color:var(--acc);font-size:20px}
+.demo-note{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+svg text{font-family:inherit}
+.chart,.spark{width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--sub);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+.up{background:#dcfce7;color:#166534}.down{background:#fee2e2;color:#991b1b}.flat{background:#f1f5f9;color:#334155}
+.tw{overflow-x:auto}
+#tip{position:fixed;pointer-events:none;background:#14213d;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:50;max-width:240px}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+@media(max-width:640px){.flow .arrow{display:none}.flow .step{flex-basis:100%}}
+footer{padding:36px 0 50px;color:var(--sub);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:#fff;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--acc);color:#fff}
+.cta{display:inline-block;background:#fff;color:#14213d;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:10px;font-size:16px}
+.cta:hover{background:#dbeafe}.cta2{color:#fff;margin-left:16px;font-size:15px}
+.frame{border:1px solid #1b2540;border-radius:16px;overflow:hidden;background:#070b14;box-shadow:0 18px 50px rgba(20,33,61,.22)}
+.frame iframe{display:block;width:100%;height:760px;border:0}
+.shot{display:none}.shot img{width:100%;height:auto;display:block}
+.tour{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin:18px 0 0}
+.tour a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.tour a:hover{border-color:var(--acc)}.tour b{display:block;color:var(--acc);font-size:15px}.tour span{font-size:14px;color:#323a46}
+@media(max-width:760px){.frame iframe{display:none}.shot{display:block}.cta2{display:block;margin:14px 0 0}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Portfolio case study &middot; Akorede Iheanacho</div>
+    <h1>Vending Intelligence System</h1>
+    <p>An operations app I built for the owner of a 9-machine vending business. It pulls sales, stock and restock records from two platforms every 5 minutes and tells her what to do next, ranked by urgency and dollars.</p>
+    <p><a class="cta" href="app/#optimize">Open the working app</a><a class="cta2" href="https://github.com/korex10/vending-intelligence">See the code</a></p>
+    <div class="byline">Built by <b>Akorede Iheanacho</b>, assisted with AI &middot; Microsoft PL-300 certified &middot; <a href="mailto:korex1010@gmail.com">korex1010@gmail.com</a></div>
+  </div>
+</header>
+<main class="wrap">
+<section id="demo">
+  <h2>Try it</h2>
+  <p class="lead">This is the same app the owner uses, with the same calculations, running on a business I made up: 9 machines, 48 products and 53,000 sales over 13 months. Her real figures stay private.</p>
+  <div class="frame"><iframe src="app/#optimize" title="Working demo of the vending app" loading="lazy"></iframe><a class="shot" href="app/#optimize"><img src="preview.png" alt="The Optimize page: a ranked list of actions, each with its urgency and monthly dollar value" width="780" height="1000"></a></div>
+  <div class="tour">
+    <a href="app/#optimize"><b>Optimize</b><span>Every recommendation in one list, from "do now" to "when convenient", with what each is worth a month.</span></a>
+    <a href="app/#restock"><b>Restock</b><span>When to visit each stop, what to bring, how often to go, and a shopping list in whole packs at the cheapest store.</span></a>
+    <a href="app/#products"><b>Products</b><span>Best sellers by profit, falling products, supplier savings and price changes based on past price tests.</span></a>
+    <a href="app/#tech"><b>Tech machine</b><span>Aisles that look stocked but probably aren't, the cost of empty slots, and the best aisle layout.</span></a>
+    <a href="app/#money"><b>Money</b><span>Where every dollar went each month, after stock, fees, bills and sales tax.</span></a>
+    <a href="app/#sales"><b>Sales</b><span>Trends, a breakdown by machine, profit per restock visit and the busiest hours.</span></a>
+  </div>
+</section>
+
+<section id="results">
+  <h2>What changed for the owner</h2>
+  <p class="lead">She was exporting files by hand from two platforms and paying for a separate reporting tool.</p>
+  <div class="grid g4">
+    <div class="card kpi"><div class="v">2 &rarr; 1</div><div class="l">platforms brought into one view</div></div>
+    <div class="card kpi"><div class="v">5 min</div><div class="l">between sales checks, with no computer left on</div></div>
+    <div class="card kpi"><div class="v">0</div><div class="l">manual exports, and the paid reporting tool was cancelled</div></div>
+    <div class="card kpi"><div class="v">3 stores</div><div class="l">compared per item before stock is bought</div></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How the live version works</h2>
+  <div class="flow">
+    <div class="step"><b>2 vending platforms</b><span>Snack and drink coolers on one, a specialty machine on the other</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Cloud sync</b><span>Google Apps Script calls both platforms' APIs every 5 minutes</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Data model</b><span>Clean tables in Google Sheets, plus the full sales history</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Calculation engine</b><span>JavaScript rebuilds every table and recommendation every 10 minutes</span></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>App and email</b><span>A phone-friendly web app and a 7 AM summary of what needs doing</span></div>
+  </div>
+</section>
+
+<section id="decisions">
+  <h2>How it decides</h2>
+  <div class="grid g3">
+    <div class="card feat"><h3>How often to restock</h3><p>The longest gap before the products behind 20% of a stop's profit run out, weighed against trips too small to be worth the fuel and time.</p></div>
+    <div class="card feat"><h3>Whether to raise a price</h3><p>Only low-profit sellers qualify, the estimate assumes 1 in 10 buyers leaves, and any product where a past rise lost money is ruled out.</p></div>
+    <div class="card feat"><h3>Which aisle is really empty</h3><p>A paid order where nothing dropped, on an aisle the platform says is stocked, means it is empty, jammed or short-loaded.</p></div>
+  </div>
+</section>
+
+<section id="skills">
+  <h2>Skills shown</h2>
+  <div class="skills"><span>Data modeling</span><span>JavaScript</span><span>Google Apps Script</span><span>REST API integration</span><span>Google Sheets</span><span>KPI design</span><span>Inventory and restock analytics</span><span>Pricing analysis</span><span>Data quality checks</span><span>Stakeholder requirements</span><span>AI-assisted development</span></div>
+</section>
+</main>
+<footer><div class="wrap">Built by Akorede Iheanacho, assisted with AI. Everything in the demo is made up. &middot; <a href="mailto:korex1010@gmail.com">korex1010@gmail.com</a> &middot; (614) 305-0219</div></footer>
+</body>
+</html>

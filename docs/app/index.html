@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vending Ops demo | Akorede Iheanacho</title>
+<meta name="description" content="Working demo of a vending operations app, on made-up sample data.">
+<script>(function(){var t;try{t=localStorage.getItem("vi_theme");}catch(e){}if(!t||t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  /* Theme: dark (default) and light. Accent = soft cyan, second accent = violet. */
+  :root, [data-theme="dark"] {
+    --bg:#070b14; --bg2:#0c1324; --card:rgba(17,25,44,.72); --card2:rgba(24,34,58,.85);
+    --ink:#e6edf7; --mute:#8b9ab5; --line:rgba(120,160,220,.14); --line2:rgba(94,234,212,.35);
+    --brand:#5eead4; --brand-ink:#04211d; --brand2:rgba(94,234,212,.12); --violet:#a78bfa;
+    --warn:#fbbf24; --warn2:rgba(251,191,36,.12); --bad:#fb7185; --bad2:rgba(251,113,133,.13); --good:#4ade80;
+    --glow:0 0 0 1px rgba(94,234,212,.18), 0 8px 30px rgba(0,0,0,.45), 0 0 24px rgba(94,234,212,.06);
+    --heat:94,234,212; --grid:rgba(94,234,212,.05); --navbg:rgba(7,11,20,.82); --done:#56627a;
+  }
+  [data-theme="light"] {
+    --bg:#eef2f8; --bg2:#e4eaf4; --card:rgba(255,255,255,.82); --card2:#fff;
+    --ink:#0f1a2e; --mute:#5b6b86; --line:rgba(30,60,110,.12); --line2:rgba(13,148,136,.35);
+    --brand:#0d9488; --brand-ink:#fff; --brand2:rgba(13,148,136,.10); --violet:#7c3aed;
+    --warn:#b45309; --warn2:rgba(245,158,11,.13); --bad:#be123c; --bad2:rgba(225,29,72,.10); --good:#15803d;
+    --glow:0 0 0 1px rgba(13,148,136,.10), 0 6px 22px rgba(30,60,110,.10);
+    --heat:13,148,136; --grid:rgba(13,148,136,.06); --navbg:rgba(255,255,255,.86); --done:#9aa6ba;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; font:15px/1.45 "Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); padding-bottom:84px; min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(167,139,250,.14), transparent 60%),
+      radial-gradient(800px 500px at -10% 10%, rgba(94,234,212,.12), transparent 60%),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/28px 28px,
+      var(--bg);
+    background-attachment:fixed; transition:background-color .3s, color .3s; }
+  .num, .kpi .v, td.n, .pack .q, .when { font-family:"JetBrains Mono",ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  header { position:sticky; top:0; z-index:5; padding:12px 16px 11px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--navbg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); overflow:hidden; }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg, transparent, var(--brand), var(--violet), transparent); opacity:.7; }
+  header::before { content:""; position:absolute; top:0; bottom:0; width:120px; left:-140px; background:linear-gradient(90deg, transparent, rgba(94,234,212,.10), transparent); animation:scan 7s linear infinite; pointer-events:none; }
+  @keyframes scan { to { left:110%; } }
+  header h1 { font-size:17px; margin:0; letter-spacing:.14em; text-transform:uppercase; font-weight:700; display:flex; align-items:center; gap:8px; }
+  header h1 .logo { width:22px; height:22px; border-radius:7px; background:conic-gradient(from 200deg, var(--brand), var(--violet), var(--brand)); box-shadow:0 0 14px rgba(94,234,212,.45); display:inline-block; }
+  header .fresh { font-size:11px; color:var(--mute); margin-top:3px; letter-spacing:.04em; display:flex; align-items:center; gap:6px; }
+  header .fresh::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 8px var(--good); animation:pulse 2.4s ease-in-out infinite; }
+  header .fresh.stale { color:var(--warn); font-weight:600; } header .fresh.stale::before { background:var(--warn); box-shadow:0 0 8px var(--warn); }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .theme { border:1px solid var(--line); background:var(--card); color:var(--ink); width:38px; height:38px; border-radius:12px; display:grid; place-items:center; cursor:pointer; flex:none; transition:box-shadow .2s, transform .15s; }
+  .theme:hover { box-shadow:0 0 0 1px var(--line2), 0 0 16px rgba(94,234,212,.2); } .theme:active { transform:scale(.94); }
+  .theme svg { width:18px; height:18px; }
+  main { max-width:880px; margin:0 auto; padding:14px 12px; animation:fade .35s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px); } }
+  .card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:15px; margin-bottom:12px; box-shadow:var(--glow); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .card::before { content:""; position:absolute; top:-1px; left:18px; width:46px; height:2px; border-radius:2px; background:linear-gradient(90deg, var(--brand), var(--violet)); }
+  .card h2 { font-size:12px; margin:0 0 12px; text-transform:uppercase; letter-spacing:.13em; font-weight:600; color:var(--mute); }
+  .card h2 small { font-weight:400; letter-spacing:.02em; text-transform:none; font-size:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+  .kpi { position:relative; background:var(--card2); border:1px solid var(--line); border-radius:16px; padding:13px; overflow:hidden; box-shadow:var(--glow); }
+  .kpi::after { content:""; position:absolute; right:-30px; top:-30px; width:80px; height:80px; border-radius:50%; background:radial-gradient(circle, rgba(94,234,212,.16), transparent 70%); }
+  .kpi .l { font-size:11px; color:var(--mute); text-transform:uppercase; letter-spacing:.1em; }
+  .kpi .v { font-size:24px; font-weight:700; margin-top:4px; color:var(--ink); text-shadow:0 0 18px rgba(94,234,212,.25); }
+  .kpi .v.t { font-size:17px; font-family:"Space Grotesk",sans-serif; line-height:1.25; }
+  .kpi .s { font-size:12px; color:var(--mute); margin-top:3px; }
+  .up { color:var(--good); } .down { color:var(--bad); }
+  .alert { display:flex; gap:10px; padding:11px 12px; border-radius:12px; margin-bottom:8px; background:var(--warn2); border:1px solid rgba(251,191,36,.22); }
+  .alert.high { background:var(--bad2); border-color:rgba(251,113,133,.28); }
+  .alert b { display:block; font-size:13px; }
+  .alert span { font-size:13px; color:var(--mute); }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--warn); margin-top:5px; flex:none; box-shadow:0 0 10px var(--warn); }
+  .alert.high .dot { background:var(--bad); box-shadow:0 0 10px var(--bad); animation:pulse 1.6s ease-in-out infinite; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:hover td { background:var(--brand2); }
+  th { font-size:11px; color:var(--mute); font-weight:600; cursor:pointer; white-space:nowrap; text-transform:uppercase; letter-spacing:.08em; }
+  td.n, th.n { text-align:right; }
+  .scroll { overflow-x:auto; }
+  .pill { display:inline-block; font-size:11px; padding:2px 9px; border-radius:20px; background:var(--brand2); color:var(--brand); font-weight:600; white-space:nowrap; border:1px solid var(--line2); }
+  .pill.warn { background:var(--warn2); color:var(--warn); border-color:rgba(251,191,36,.3); } .pill.bad { background:var(--bad2); color:var(--bad); border-color:rgba(251,113,133,.3); }
+  .visit { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 8px; margin:0 -8px; border-bottom:1px solid var(--line); cursor:pointer; border-radius:10px; transition:background .15s; }
+  .visit:hover { background:var(--brand2); }
+  .visit:last-child { border-bottom:0; }
+  .visit .m { font-weight:600; } .visit .r { font-size:12px; color:var(--mute); }
+  .visit .when { text-align:right; font-size:12px; white-space:nowrap; color:var(--brand); }
+  .seg { display:inline-flex; background:var(--brand2); border:1px solid var(--line); border-radius:12px; padding:3px; margin-bottom:10px; flex-wrap:wrap; }
+  .seg button { border:0; background:none; padding:6px 12px; border-radius:9px; font:inherit; font-size:13px; color:var(--mute); cursor:pointer; }
+  .seg button.on { background:var(--card2); color:var(--brand); font-weight:600; box-shadow:0 0 0 1px var(--line2), 0 0 12px rgba(94,234,212,.15); }
+  .pack label { display:flex; align-items:center; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:15px; cursor:pointer; }
+  .pack input { width:22px; height:22px; accent-color:var(--brand); }
+  .pack .q { font-weight:700; min-width:34px; text-align:right; color:var(--brand); }
+  .pack label.done { color:var(--done); text-decoration:line-through; } .pack label.done .q { color:var(--done); }
+  .driver .pack label { font-size:20px; padding:16px 2px; }
+  .btn { border:0; background:linear-gradient(135deg, var(--brand), var(--violet)); color:var(--brand-ink); padding:10px 15px; border-radius:12px; font:inherit; font-weight:600; cursor:pointer; box-shadow:0 0 18px rgba(94,234,212,.22); transition:transform .15s, box-shadow .2s; }
+  .btn:active { transform:scale(.97); }
+  .btn.ghost { background:var(--brand2); color:var(--brand); box-shadow:none; border:1px solid var(--line2); }
+  nav { position:fixed; bottom:0; left:0; right:0; background:var(--navbg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); z-index:6; }
+  nav button { position:relative; border:0; background:none; font:inherit; font-size:10.5px; letter-spacing:.04em; color:var(--mute); display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 8px; cursor:pointer; border-radius:12px; transition:color .2s; }
+  nav button svg { width:22px; height:22px; }
+  nav button.on { color:var(--brand); font-weight:600; }
+  nav button.on svg { filter:drop-shadow(0 0 6px var(--brand)); }
+  nav button.on::before { content:""; position:absolute; top:-7px; left:25%; right:25%; height:2px; border-radius:2px; background:var(--brand); box-shadow:0 0 10px var(--brand); }
+  .muted { color:var(--mute); font-size:13px; }
+  .bar { fill:var(--brand); opacity:.9; } .bar.alt { fill:var(--violet); opacity:.45; }
+  .bar:hover { opacity:1; }
+  .tip { font-size:12px; color:var(--mute); margin-top:6px; }
+  .heat td { padding:0; border:0; } .heat tr:hover td { background:none; } .heat .c { height:18px; border-radius:4px; margin:1px; }
+  .loading { padding:70px 20px; text-align:center; color:var(--mute); letter-spacing:.08em; }
+  .loading::before { content:""; display:block; width:38px; height:38px; margin:0 auto 14px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--brand); animation:spin .9s linear infinite; box-shadow:0 0 16px rgba(94,234,212,.2); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .err { background:var(--bad2); color:var(--bad); padding:12px; border-radius:12px; border:1px solid rgba(251,113,133,.3); }
+  input[type=number], input[type=text], select { background:var(--card2); color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:6px 8px; font:inherit; }
+  ::-webkit-scrollbar { height:6px; width:6px; } ::-webkit-scrollbar-thumb { background:var(--line2); border-radius:6px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  .dothis { margin-top:12px; padding:10px 12px; border-radius:12px; background:linear-gradient(135deg, rgba(94,234,212,.10), rgba(167,139,250,.10)); border:1px solid var(--line2); font-size:13.5px; line-height:1.45; }
+  .dothis b { display:block; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); margin-bottom:3px; }
+  .move { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); } .move:last-of-type { border-bottom:0; }
+  .move .num { width:24px; height:24px; flex:none; border-radius:50%; background:var(--brand2); color:var(--brand); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line2); }
+  .move .gain { font-weight:700; color:var(--good); white-space:nowrap; font-size:15px; } .move .gain small { font-weight:500; color:var(--mute); font-size:11px; }
+  .pill.mute { background:transparent; color:var(--mute); }
+  .opt { position:relative; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--u); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 0 18px color-mix(in srgb, var(--u) 12%, transparent); }
+  .opt-top { display:flex; gap:10px; align-items:flex-start; } .opt-tags { margin-top:3px; font-size:12px; } .opt-txt { margin-top:8px; font-size:13.5px; line-height:1.45; color:var(--ink); }
+  .opt .num { width:24px; height:24px; flex:none; border-radius:50%; border:1px solid; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .opt .gain { font-weight:700; white-space:nowrap; font-size:15px; } .opt .gain small { font-weight:500; color:var(--mute); font-size:11px; }
+  .legend { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); margin:0 4px 10px; flex-wrap:wrap; } .legend i { width:22px; height:8px; border-radius:4px; display:inline-block; margin-left:8px; }
+  nav button { padding:5px 4px !important; }
+  .demo { max-width:880px; margin:10px auto 0; padding:0 16px; font-size:12.5px; color:var(--mute); } .demo a { color:var(--brand); }
+</style>
+</head>
+<body>
+<header><div><h1><span class="logo"></span>Vending Ops</h1><div class="fresh" id="fresh">Loading…</div></div><button class="theme" id="themeBtn" onclick="toggleTheme()" aria-label="Switch light or dark mode"></button></header>
+<div class="demo">Demo on made-up data. No real business is shown. <a href="../" target="_top">About this project</a></div>
+<main id="view"><div class="loading">Loading your numbers…</div></main>
+<nav id="nav"></nav>
+<script>
+var D = null, TAB = 'home', OPEN = null, DRIVER = false, SHOP_DAYS = 2, RANGE = 30;
+var ICONS = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2"/>',
+  restock:'<path d="M3 7h13v10H3zM16 10h3l2 3v4h-5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/>',
+  sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2"/>',
+  products:'<path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10" fill="none" stroke="currentColor" stroke-width="2"/>',
+  tech:'<rect x="8" y="2" width="8" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8" stroke="currentColor" stroke-width="2"/>',
+  optimize:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  money:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9c-1-1-5-2-5 1s5 1 5 4-4 2-5 1M12 6v2M12 16v2" fill="none" stroke="currentColor" stroke-width="2"/>'
+};
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
+var AUTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg>';
+function themePref() { try { return localStorage.getItem('vi_theme') || 'auto'; } catch (e) { return 'auto'; } }
+function applyTheme() { var p = themePref(), t = p === 'auto' ? ((window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark') : p; document.documentElement.setAttribute('data-theme', t);
+  var b = document.getElementById('themeBtn'); if (b) { b.innerHTML = p === 'auto' ? AUTO : (p === 'light' ? SUN : MOON); b.title = 'Theme: ' + (p === 'auto' ? 'matches your device' : p) + ' (tap to change)'; } }
+function toggleTheme() { var p = themePref(), nx = p === 'auto' ? 'light' : (p === 'light' ? 'dark' : 'auto'); try { localStorage.setItem('vi_theme', nx); } catch (e) {} applyTheme(); }
+try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) {}
+applyTheme();
+var TABS = [['home','Today'],['optimize','Optimize'],['restock','Restock'],['sales','Sales'],['products','Products'],['tech','Tech'],['money','Money']];
+
+function rows(name) { var t = D[name] || { cols: [], rows: [] }; return t.rows.map(function (r) { var o = {}; t.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }); }
+function n(x) { x = Number(x); return isNaN(x) ? 0 : x; }
+function $(v, d) { v = n(v); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d === undefined ? 0 : d, maximumFractionDigits: d === undefined ? 0 : d }); }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function day(s) { return String(s).slice(0, 10); }
+function addDays(s, k) { var d = new Date(day(s) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
+function niceDate(s) { if (!s) return ''; var d = new Date(day(s) + 'T12:00:00Z'); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+function whenLabel(s) { var t = day(D.now); if (day(s) <= t) return 'Today'; if (day(s) === addDays(t, 1)) return 'Tomorrow'; return niceDate(s); }
+function pct(a, b) { return b ? Math.round((a / b - 1) * 100) : null; }
+function chg(a, b) { var p = pct(a, b); if (p === null) return ''; return '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; }
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('vi_' + k) || 'null'); localStorage.setItem('vi_' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* ------- money from daily figures: collected, sales before tax, tax, product cost, fees, profit after fees and monthly bills */
+function fixedPerDay() { var fc = rows('fixed_costs'), last = {}; fc.forEach(function (r) { if (!last[r.system] || r.month > last[r.system].month) last[r.system] = r; });
+  var o = {}; Object.keys(last).forEach(function (s) { o[s] = n(last[s].amount) / 30.4; }); return o; }
+function period(from, to, filter) {
+  var fp = fixedPerDay(), a = { collected: 0, net: 0, tax: 0, cogs: 0, fees: 0, orders: 0, units: 0, gp: 0, days: {} };
+  rows('daily').forEach(function (r) { var d = day(r.date); if (d < from || d > to || (filter && !filter(r))) return;
+    a.collected += n(r.collected); a.net += n(r.net_ex_tax); a.tax += n(r.tax); a.cogs += n(r.cogs); a.fees += n(r.card_fee) + n(r.ai_fee);
+    a.orders += n(r.orders); a.units += n(r.units); a.gp += n(r.costed_net) - n(r.cogs); a.days[d + r.system] = r.system; });
+  var nd = Math.round((new Date(to + 'T12:00:00Z') - new Date(from + 'T12:00:00Z')) / 864e5) + 1, fixed = 0;
+  Object.keys(fp).forEach(function (s) { if (!filter || filter({ system: s })) fixed += fp[s] * nd; });
+  a.fixed = fixed; a.profit = a.gp - a.fees - fixed; return a;
+}
+
+/* ------- tiny charts */
+function bars(series, opt) {
+  opt = opt || {}; var w = 600, h = opt.h || 150, max = Math.max.apply(null, series.map(function (s) { return s.v; }).concat([1])), bw = w / series.length;
+  var g = series.map(function (s, i) { var bh = Math.max(1, s.v / max * (h - 20)); return '<rect class="bar' + (s.alt ? ' alt' : '') + '" x="' + (i * bw + 1) + '" y="' + (h - bh) + '" width="' + Math.max(1, bw - 2) + '" height="' + bh + '"><title>' + esc(s.label) + ': ' + esc(s.t || s.v) + '</title></rect>'; }).join('');
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" preserveAspectRatio="none" style="height:' + h + 'px">' + g + '</svg>';
+}
+
+/* ------- pages */
+function kpi(l, v, s) { var tx = /[a-z]/i.test(String(v)) && String(v).indexOf('$') < 0 && String(v).indexOf('%') < 0; return '<div class="kpi"><div class="l">' + l + '</div><div class="v' + (tx ? ' t' : '') + '">' + v + '</div><div class="s">' + (s || '') + '</div></div>'; }
+function visitList(list) {
+  return list.map(function (v) { var due = day(v.next_visit) <= day(D.now), opt = v.skipped === 'optional', sk = v.skipped === 'yes';
+    var sub = (v.machines && v.machines !== v.stop ? esc(v.machines) + ' · ' : '') + esc(v.reason) + '<br>' + n(v.units_to_bring) + ' items · about ' + $(v.est_cost) + ' stock · earns about ' + $(v.refill_profit);
+    return '<div class="visit" onclick="openStop(\'' + esc(v.stop).replace(/'/g, "\\'") + '\')"><div><div class="m">' + esc(v.stop) + '</div><div class="r">' + sub + '</div></div>' +
+      '<div class="when"><span class="pill' + (opt ? '' : (sk ? '' : (due ? ' warn' : ''))) + '">' + (opt ? 'Optional' : whenLabel(v.next_visit)) + '</span></div></div>'; }).join('') || '<div class="muted">No restock data yet.</div>';
+}
+function restockFreshness() { var last = rows('next_restock').map(function (v) { return String(v.last_restock || ''); }).sort().slice(-1)[0];
+  return last ? '<div class="tip">Restock records last read from the cooler platform: ' + niceDate(last) + '. If a machine was filled after that, its plan will look too urgent until the next read.</div>' : ''; }
+function pageRestock() {
+  if (OPEN) return pageMachine(OPEN);
+  var h = '<div class="card"><h2>When to restock <small>next visit for each stop</small></h2>' + visitList(rows('next_restock')) +
+    '<div class="tip">Harbor Point Mall (Mall Food Court, Mall Entrance, Mall Staff Room) is one stop on its Mon/Wed/Fri days. Other machines are due a week after their last fill, moved earlier only if empty products would cost more profit than the trip, and skipped when the refill would earn less than two trips. Tap a stop for its packing list.</div>' + restockFreshness() + '</div>';
+  h += rhythmCard();
+  h += shoppingList();
+  h += budgetCard();
+  h += restockCalendar();
+  return h;
+}
+/* ------- shopping list in real packs: need (from the packing lists) minus home stock, cheapest store per unit, leftovers go home */
+function shopCompute(DAYS) {
+  var t = day(D.now), until = addDays(t, Math.min(DAYS, 7) - 1), need = {}, where = {}, skip = {};
+  rows('next_restock').forEach(function (v) { if (v.skipped) skip[v.stop] = 1; });
+  rows('pack_list').forEach(function (p) { if (day(p.visit_date) > until || skip[p.stop]) return; need[p.product] = (need[p.product] || 0) + n(p.qty_to_bring); (where[p.product] = where[p.product] || []).push(p.machine + ' ' + p.qty_to_bring); });
+  if (DAYS > 7) rows('refill_lines').forEach(function (r) { var x = Math.ceil(n(r.sold_per_week) * (DAYS - 7) / 7); if (x > 0) { need[r.product] = (need[r.product] || 0) + x; (where[r.product] = where[r.product] || []).push('next ' + (DAYS - 7) + ' days ' + x); } });
+  var home = {}; rows('home_stock').forEach(function (r) { home[r.product] = n(r.on_hand); });
+  var use = {}; rows('refill_lines').forEach(function (r) { use[r.product] = (use[r.product] || 0) + n(r.sold_per_week); });
+  var offers = {}; rows('store_prices').forEach(function (r) { (offers[r.product] = offers[r.product] || []).push(r); });
+  var fees = {}; rows('store_fees').forEach(function (r) { fees[r.store] = r; });
+  // group products bought as one pack (variety packs) and estimate what is already at home
+  var keyOf = {}, members = {}; rows('store_prices').forEach(function (r) { if (r.buy_as) keyOf[r.product] = r.buy_as; });
+  var g = {}; Object.keys(need).forEach(function (p) { var k = keyOf[p] || p; var x = g[k] || (g[k] = { need: 0, where: [], prods: [] }); x.need += need[p]; x.where = x.where.concat(where[p]); x.prods.push(p); });
+  Object.keys(keyOf).forEach(function (p) { (members[keyOf[p]] = members[keyOf[p]] || []).push(p); });
+  var since = addDays(t, -13), bought = {}; rows('purchases').forEach(function (r) { if (day(r.date) >= since) bought[r.item] = (bought[r.item] || 0) + n(r.units); });
+  var lines = [], byStore = {};
+  Object.keys(g).forEach(function (k) { var x = g[k], first = x.prods[0];
+    var explicit = x.prods.reduce(function (s, p) { return s + (home[p] || 0); }, 0) + (home[k] || 0);
+    var sold14 = (members[k] || x.prods).reduce(function (s, p) { return s + 2 * (use[p] || 0); }, 0);
+    var est = bought[k] ? Math.max(0, Math.round(bought[k] - sold14)) : 0, have = explicit || est;
+    var o = x.prods.reduce(function (a, p) { return a.concat(offers[p] || []); }, []).filter(function (y) { return n(y.unit_cost) > 0 && y.store; }).sort(function (a, b) { return n(a.unit_cost) - n(b.unit_cost); });
+    var best = o.filter(function (y) { return n(y.pack_size) > 1; })[0] || o[0], q = Math.max(0, x.need - have);
+    var L = { p: k === first ? first : k.replace(/,\s*[\d.]+\s*(fl\.?\s*)?oz\.?.*$/i, ''), sub: x.prods.length > 1 ? x.prods.join(' + ') : '', need: x.need, home: have, homeEst: !explicit && est > 0, q: q, where: x.where.join(', '), wk: x.prods.reduce(function (s, p) { return s + (use[p] || 0); }, 0) };
+    if (!q) { L.note = 'enough at home'; lines.push(L); return; }
+    if (best && n(best.pack_size) > 1) {
+      var size = n(best.pack_size); L.store = best.store; L.size = size; L.packs = Math.ceil(q / size); L.cost = L.packs * n(best.pack_price); L.left = L.packs * size - q;
+      L.weeks = L.wk ? (L.packs * size) / L.wk : null;
+      if (L.weeks && L.weeks > 6 && q < size * 0.25) L.note = 'a pack lasts about ' + Math.round(L.weeks) + ' weeks: wait unless it is a top seller';
+      var other = o.filter(function (y) { return y.store !== best.store && n(y.pack_size) > 1; })[0];
+      if (other) L.alt = other.store + ' $' + n(other.unit_cost).toFixed(2) + '/item';
+    } else { L.store = best ? best.store : ''; L.size = 0; L.cost = best ? q * n(best.unit_cost) : 0; L.note = 'pack size unknown (add it in the store_prices tab)'; }
+    lines.push(L); if (L.store && !/wait/.test(L.note || '')) { var b = byStore[L.store] || (byStore[L.store] = { cost: 0, n: 0 }); b.cost += L.cost; b.n++; }
+  });
+  var total = 0; Object.keys(byStore).forEach(function (st) { var f = fees[st] || {}; total += byStore[st].cost + n(f.delivery) + byStore[st].cost * n(f.pct_fee) / 100; });
+  return { lines: lines, byStore: byStore, total: total, days: DAYS };
+}
+function shoppingList() {
+  var t = day(D.now), until = addDays(t, SHOP_DAYS - 1), need = {}, where = {}, skip = {};
+  rows('next_restock').forEach(function (v) { if (v.skipped) skip[v.stop] = 1; });
+  rows('pack_list').forEach(function (p) { if (day(p.visit_date) > until || skip[p.stop]) return; need[p.product] = (need[p.product] || 0) + n(p.qty_to_bring); (where[p.product] = where[p.product] || []).push(p.machine + ' ' + p.qty_to_bring); });
+  var home = {}; rows('home_stock').forEach(function (r) { home[r.product] = n(r.on_hand); });
+  var use = {}; rows('refill_lines').forEach(function (r) { use[r.product] = (use[r.product] || 0) + n(r.sold_per_week); });
+  var offers = {}; rows('store_prices').forEach(function (r) { (offers[r.product] = offers[r.product] || []).push(r); });
+  var fees = {}; rows('store_fees').forEach(function (r) { fees[r.store] = r; });
+  // group products bought as one pack (variety packs) and estimate what is already at home
+  var keyOf = {}, members = {}; rows('store_prices').forEach(function (r) { if (r.buy_as) keyOf[r.product] = r.buy_as; });
+  var g = {}; Object.keys(need).forEach(function (p) { var k = keyOf[p] || p; var x = g[k] || (g[k] = { need: 0, where: [], prods: [] }); x.need += need[p]; x.where = x.where.concat(where[p]); x.prods.push(p); });
+  Object.keys(keyOf).forEach(function (p) { (members[keyOf[p]] = members[keyOf[p]] || []).push(p); });
+  var since = addDays(t, -13), bought = {}; rows('purchases').forEach(function (r) { if (day(r.date) >= since) bought[r.item] = (bought[r.item] || 0) + n(r.units); });
+  var lines = [], byStore = {};
+  Object.keys(g).forEach(function (k) { var x = g[k], first = x.prods[0];
+    var explicit = x.prods.reduce(function (s, p) { return s + (home[p] || 0); }, 0) + (home[k] || 0);
+    var sold14 = (members[k] || x.prods).reduce(function (s, p) { return s + 2 * (use[p] || 0); }, 0);
+    var est = bought[k] ? Math.max(0, Math.round(bought[k] - sold14)) : 0, have = explicit || est;
+    var o = x.prods.reduce(function (a, p) { return a.concat(offers[p] || []); }, []).filter(function (y) { return n(y.unit_cost) > 0 && y.store; }).sort(function (a, b) { return n(a.unit_cost) - n(b.unit_cost); });
+    var best = o.filter(function (y) { return n(y.pack_size) > 1; })[0] || o[0], q = Math.max(0, x.need - have);
+    var L = { p: k === first ? first : k.replace(/,\s*[\d.]+\s*(fl\.?\s*)?oz\.?.*$/i, ''), sub: x.prods.length > 1 ? x.prods.join(' + ') : '', need: x.need, home: have, homeEst: !explicit && est > 0, q: q, where: x.where.join(', '), wk: x.prods.reduce(function (s, p) { return s + (use[p] || 0); }, 0) };
+    if (!q) { L.note = 'enough at home'; lines.push(L); return; }
+    if (best && n(best.pack_size) > 1) {
+      var size = n(best.pack_size); L.store = best.store; L.size = size; L.packs = Math.ceil(q / size); L.cost = L.packs * n(best.pack_price); L.left = L.packs * size - q;
+      L.weeks = L.wk ? (L.packs * size) / L.wk : null;
+      if (L.weeks && L.weeks > 6 && q < size * 0.25) L.note = 'a pack lasts about ' + Math.round(L.weeks) + ' weeks: wait unless it is a top seller';
+      var other = o.filter(function (y) { return y.store !== best.store && n(y.pack_size) > 1; })[0];
+      if (other) L.alt = other.store + ' $' + n(other.unit_cost).toFixed(2) + '/item';
+    } else { L.store = best ? best.store : ''; L.size = 0; L.cost = best ? q * n(best.unit_cost) : 0; L.note = 'pack size unknown (add it in the store_prices tab)'; }
+    lines.push(L); if (L.store && !/wait/.test(L.note || '')) { var b = byStore[L.store] || (byStore[L.store] = { cost: 0, n: 0 }); b.cost += L.cost; b.n++; }
+  });
+  lines.sort(function (a, b) { return (a.store || 'zz').localeCompare(b.store || 'zz') || (b.cost || 0) - (a.cost || 0); });
+  var stores = Object.keys(byStore), total = 0;
+  var sum = stores.map(function (s) { var f = fees[s] || {}, del = n(f.delivery) + byStore[s].cost * n(f.pct_fee) / 100; total += byStore[s].cost + del;
+    return '<div class="kpi"><div class="l">' + esc(s) + '</div><div class="v">' + $(byStore[s].cost) + '</div><div class="s">' + byStore[s].n + ' products · about ' + $(del) + ' delivery & tip</div></div>'; }).join('');
+  var h = '<div class="card"><h2>Shopping list <small>whole packs for visits in the next ' + SHOP_DAYS + ' day' + (SHOP_DAYS > 1 ? 's' : '') + ' · about ' + $(total) + ' with delivery</small></h2><div class="seg">' +
+    [1, 2, 4, 7].map(function (d) { return '<button class="' + (SHOP_DAYS === d ? 'on' : '') + '" onclick="SHOP_DAYS=' + d + ';render()">' + (d === 1 ? 'Today' : d + ' days') + '</button>'; }).join('') + '</div>' +
+    (stores.length ? '<div class="kpis" style="margin-bottom:10px">' + sum + '</div>' : '') +
+    (lines.length ? '<div class="scroll"><table><tr><th>Product</th><th class="n">Need</th><th class="n">Buy</th><th class="n">Cost</th></tr>' + lines.map(function (L) {
+      var buy = L.packs ? '<b>' + L.packs + '</b> × ' + L.size : (L.q ? L.q + ' items' : '—');
+      var notes = [L.store ? esc(L.store) : '', L.home ? (L.homeEst ? 'about ' + L.home + ' likely at home (from recent orders)' : L.home + ' at home') : '', L.left ? L.left + ' spare go home' : '', L.note ? '<span class="pill warn">' + esc(L.note) + '</span>' : '', L.alt ? 'next best: ' + esc(L.alt) : ''].filter(Boolean).join(' · ');
+      return '<tr><td>' + esc(L.p) + (L.sub ? '<div class="muted" style="font-size:11px">' + esc(L.sub) + '</div>' : '') + '<div class="muted" style="font-size:11px">' + esc(L.where) + '<div class="muted" style="font-size:12px;margin-top:2px">' + notes + '</div></td><td class="n">' + L.need + '</td><td class="n">' + buy + '</td><td class="n">' + (L.cost ? $(L.cost, 2) : '') + '</td></tr>'; }).join('') + '</table></div>'
+      : '<div class="muted">Nothing to buy for that window.</div>') +
+    '<div class="tip">Whole packs at the cheapest price on file (club sizes and prices come from past orders). “Likely at home” = what was bought in the last 2 weeks minus what sold since, so it errs low. If you count the stockpile, type it in the home_stock tab of the business data sheet and it replaces the estimate.</div></div>';
+  return h;
+}
+function pageMachine(s) {
+  var v = rows('next_restock').filter(function (r) { return r.stop === s; })[0] || {}, items = rows('pack_list').filter(function (p) { return p.stop === s; });
+  var key = 'pack_' + s + '_' + day(v.next_visit || D.now), done = store(key) || {}, ms = String(v.machines || s).split(', ');
+  var h = '<button class="btn ghost" onclick="OPEN=null;DRIVER=false;render()">‹ All stops</button> <button class="btn" onclick="DRIVER=!DRIVER;render()">' + (DRIVER ? 'Normal view' : 'Driver mode') + '</button>' +
+    '<div class="card' + (DRIVER ? ' driver' : '') + '" style="margin-top:10px"><h2>' + esc(s) + ' <small>' + (v.skipped === 'optional' ? 'Optional' : whenLabel(v.next_visit)) + ' · ' + esc(v.reason || '') + '</small></h2>' +
+    '<div class="muted" style="margin-bottom:8px">' + items.length + ' products · ' + n(v.units_to_bring) + ' items · about ' + $(v.est_cost) + ' of stock · refill earns about ' + $(v.refill_profit) + '</div>';
+  ms.forEach(function (m) { var mine = items.filter(function (p) { return p.machine === m; }); if (!mine.length) return;
+    h += (ms.length > 1 ? '<h2 style="margin:14px 0 4px">' + esc(m) + '</h2>' : '') + '<div class="pack">' + mine.map(function (p) { var id = m + '|' + p.product;
+      return '<label class="' + (done[id] ? 'done' : '') + '"><input type="checkbox" ' + (done[id] ? 'checked' : '') + ' onchange="tick(\'' + esc(key).replace(/'/g, "\\'") + '\',\'' + esc(id).replace(/'/g, "\\'") + '\',this.checked)"><span class="q">' + n(p.qty_to_bring) + '</span><span>' + esc(p.product) + ' <span class="muted">(' + esc(p.type) + ', about ' + n(p.now_est) + ' of ' + n(p.par) + ' left)</span></span></label>'; }).join('') + '</div>'; });
+  h += (items.length ? '' : '<div class="muted">Nothing needs bringing for this visit.</div>') + '</div>';
+  h += doneButton(s);
+  var all = rows('refill_lines').filter(function (r) { return ms.indexOf(r.machine) >= 0; }).sort(function (a, b) { return n(a.pct_full) - n(b.pct_full); });
+  h += '<div class="card"><h2>Every product <small>estimated stock now</small></h2><div class="scroll"><table><tr><th>Product</th>' + (ms.length > 1 ? '<th>Machine</th>' : '') + '<th class="n">Left</th><th class="n">Usual</th><th class="n">Sold/wk</th></tr>' +
+    all.map(function (r) { return '<tr><td>' + esc(r.product) + (r.due === 'yes' ? ' <span class="pill warn">refill</span>' : '') + '</td>' + (ms.length > 1 ? '<td class="muted">' + esc(r.machine) + '</td>' : '') + '<td class="n">' + n(r.left_est) + '</td><td class="n">' + n(r.par) + (r.par_source === 'yours' ? '' : '*') + '</td><td class="n">' + n(r.sold_per_week) + '</td></tr>'; }).join('') +
+    '</table></div><div class="tip">* Usual stock is estimated from sales. Type your own number in the par_levels tab of the business data sheet to override it.</div></div>';
+  return h;
+}
+function tick(key, id, on) { var done = store(key) || {}; done[id] = on; store(key, done); render(); }
+function openStop(s) { OPEN = s; TAB = 'restock'; render(); window.scrollTo(0, 0); }
+
+function pageProducts() {
+  var h = intelPage('S');
+  h += priceCard();
+  h += correctionsCard();
+  return h;
+}
+function pageTech() {
+  var sl = rows('tech_slots'), lost = rows('tech_lost_sales'), lp = lost.reduce(function (s, r) { return s + n(r.lost_profit_per_week); }, 0), fill = sl.reduce(function (s, r) { return s + n(r.cost_to_fill); }, 0);
+  var h = '<div class="kpis">' + kpi('Empty slots', sl.filter(function (r) { return r.status === 'Empty'; }).length + ' of ' + sl.length, 'est. ' + $(lp) + ' profit lost a week') + kpi('Cost to fill every slot', $(fill), 'at current cost prices') + '</div>';
+  h += '<div class="card"><h2>Slots <small>stock as of ' + esc(String((sl[0] || {}).snapshot || '').slice(5, 16)) + '</small></h2><div class="scroll"><table><tr><th class="n">#</th><th>Product</th><th class="n">In</th><th class="n">Max</th><th class="n">To fill</th><th>Status</th></tr>' +
+    sl.map(function (r) { return '<tr><td class="n">' + n(r.slot) + '</td><td>' + esc(r.product) + '</td><td class="n">' + n(r.in_machine) + '</td><td class="n">' + n(r.slot_max) + '</td><td class="n">' + n(r.to_fill) + '</td><td><span class="pill ' + (r.status === 'Empty' ? 'bad' : (r.status === 'Low' ? 'warn' : '')) + '">' + esc(r.status) + '</span></td></tr>'; }).join('') + '</table></div></div>';
+  return intelPage('V') + techMissing() + techLayoutCard() + h + techExtra();
+}
+/* ------- shared period + chart helpers */
+var PER = 30, GRAIN = 'auto', MACH = null, MDAYS = 30;
+function firstDay() { var f = null; rows('daily').forEach(function (r) { var d = day(r.date); if (!f || d < f) f = d; }); return f || day(D.now); }
+function rangeOf(p) { var t = day(D.now), from;
+  if (p === 'mtd') from = t.slice(0, 8) + '01'; else if (p === 'ytd') from = t.slice(0, 4) + '-01-01'; else if (p === 'all') from = firstDay(); else from = addDays(t, -(p - 1));
+  var len = Math.round((new Date(t + 'T12:00:00Z') - new Date(from + 'T12:00:00Z')) / 864e5) + 1;
+  return { from: from, to: t, len: len, pfrom: addDays(from, -len), pto: addDays(from, -1), label: { mtd: 'this month', ytd: 'this year', all: 'all time' }[p] || ('last ' + p + ' days') }; }
+function perSeg(fnName) { return '<div class="seg">' + [[7, '7d'], [30, '30d'], [90, '90d'], ['mtd', 'Month'], ['ytd', 'Year'], ['all', 'All']].map(function (o) {
+  return '<button class="' + (PER === o[0] ? 'on' : '') + '" onclick="PER=' + (typeof o[0] === 'number' ? o[0] : "'" + o[0] + "'") + ';render()">' + o[1] + '</button>'; }).join('') + '</div>'; }
+function sys(s) { return function (r) { return r.system === s; }; }
+function weekStart(d) { var x = new Date(d + 'T12:00:00Z'), w = (x.getUTCDay() + 6) % 7; x.setUTCDate(x.getUTCDate() - w); return x.toISOString().slice(0, 10); }
+function spark(vals, w, h) { w = w || 92; h = h || 26; var mx = Math.max.apply(null, vals.concat([1])), st = w / Math.max(1, vals.length - 1);
+  var pts = vals.map(function (v, i) { return (i * st).toFixed(1) + ',' + (h - 2 - v / mx * (h - 4)).toFixed(1); }).join(' ');
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" style="display:block"><polyline points="0,' + h + ' ' + pts + ' ' + w + ',' + h + '" fill="var(--brand2)" stroke="none"/><polyline points="' + pts + '" fill="none" stroke="var(--brand)" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
+/* stacked bars: items {label, a, b, tip, faded}; legend names in opt.names */
+function stack(items, opt) { opt = opt || {}; var W = 360, H = opt.h || 190, top = 16, bot = 20, ch = H - top - bot, bw = W / Math.max(1, items.length), pad = Math.min(4, bw * 0.15);
+  var max = Math.max.apply(null, items.map(function (s) { return s.a + (s.b || 0); }).concat([1])), g = '', every = Math.ceil(items.length / 8);
+  items.forEach(function (s, i) { var x = i * bw + pad, w = Math.max(1, bw - pad * 2), ha = s.a / max * ch, hb = (s.b || 0) / max * ch, op = s.faded ? .45 : 1;
+    g += '<rect x="' + x + '" y="' + (top + ch - ha) + '" width="' + w + '" height="' + ha + '" fill="var(--brand)" opacity="' + op + '" rx="1.5"><title>' + esc(s.tip || '') + '</title></rect>';
+    if (hb > 0) g += '<rect x="' + x + '" y="' + (top + ch - ha - hb) + '" width="' + w + '" height="' + hb + '" fill="var(--violet)" opacity="' + (op * .75) + '" rx="1.5"><title>' + esc(s.tip || '') + '</title></rect>';
+    if (items.length <= 14) g += '<text x="' + (x + w / 2) + '" y="' + (top + ch - ha - hb - 4) + '" font-size="8" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono,monospace">' + (s.a + (s.b || 0) >= 1000 ? $((s.a + (s.b || 0)) / 1000, 1) + 'k' : $(s.a + (s.b || 0))) + '</text>';
+    if (i % every === 0) g += '<text x="' + (x + w / 2) + '" y="' + (H - 5) + '" font-size="9" text-anchor="middle" fill="var(--mute)">' + esc(s.label) + '</text>'; });
+  if (opt.avg) { var ya = top + ch - opt.avg / max * ch; g += '<line x1="0" x2="' + W + '" y1="' + ya + '" y2="' + ya + '" stroke="var(--warn)" stroke-dasharray="4 3" opacity=".8"/><text x="' + (W - 2) + '" y="' + (ya - 3) + '" font-size="8" text-anchor="end" fill="var(--warn)">avg ' + $(opt.avg) + '</text>'; }
+  var leg = opt.names ? '<div class="muted" style="margin-bottom:6px;font-size:12px">' + opt.names.map(function (nm, i) { return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px"><i style="width:10px;height:10px;border-radius:3px;display:inline-block;background:' + (i ? 'var(--violet);opacity:.75' : 'var(--brand)') + '"></i>' + nm + '</span>'; }).join('') + '</div>' : '';
+  return leg + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">' + g + '</svg>'; }
+function sumBy(from, to, key, filter) { var o = {}; rows('daily').forEach(function (r) { var d = day(r.date); if (d < from || d > to || (filter && !filter(r))) return; var k = key(r, d); o[k] = o[k] || { c: 0, h: 0, v: 0, o: 0, p: 0 };
+  o[k].c += n(r.collected); o[k].o += n(r.orders); o[k][r.system === 'Tech' ? 'v' : 'h'] += n(r.collected); o[k].p += n(r.costed_net) - n(r.cogs) - n(r.card_fee) - n(r.ai_fee); }); return o; }
+function machineList() { var ms = {}; rows('daily').forEach(function (r) { ms[r.machine] = r.system; }); rows('machines').forEach(function (r) { ms[r.machine] = r.system; });
+  return Object.keys(ms).map(function (m) { return { m: m, sys: ms[m] }; }); }
+function mName(m, s) { return esc(m) + (s === 'Tech' ? ' <span class="muted">(tech)</span>' : ''); }
+function openMach(m) { MACH = m; TAB = 'mach'; render(); window.scrollTo(0, 0); }
+
+/* ------- Today */
+function pageHome() {
+  var t = day(D.now), y = addDays(t, -1);
+  var today = period(t, t), yest = period(y, y), d30 = period(addDays(t, -29), t), p30 = period(addDays(t, -59), addDays(t, -30));
+  var s30 = period(addDays(t, -29), t, sys('Cooler')), v30 = period(addDays(t, -29), t, sys('Tech'));
+  var h = '<div class="kpis">' +
+    kpi('Today so far', $(today.collected), today.orders + ' sales · ' + $(today.gp - today.fees) + ' profit before bills') +
+    kpi('Yesterday', $(yest.collected), yest.orders + ' sales') +
+    kpi('Last 30 days collected', $(d30.collected), chg(d30.collected, p30.collected) + ' vs the 30 before<br>snacks ' + $(s30.collected) + ' · tech ' + $(v30.collected)) +
+    kpi('Last 30 days profit', $(d30.profit), 'after stock, fees and bills · ' + chg(d30.profit, p30.profit) + '<br>' + Math.round(d30.net ? (d30.gp - d30.fees - d30.fixed) / d30.net * 100 : 0) + '% of sales before tax') + '</div>';
+  h += topMovesCard();
+  var al = rows('alerts').concat(rows('exceptions').map(function (e) { return { severity: 'medium', kind: e.issue, message: e.count + ' · ' + $(e.amount, 2) + ' — ' + e.note, machine: '' }; }));
+  h += '<div class="card"><h2>Needs attention <small>' + (al.length ? al.length + ' items' : '') + '</small></h2>' + (al.length ? al.map(function (a) {
+    return '<div class="alert ' + esc(a.severity) + '"><div class="dot"></div><div><b>' + esc(a.kind) + (a.machine ? ' · ' + esc(a.machine) : '') + '</b><span>' + esc(a.message) + '</span></div></div>'; }).join('')
+    : '<div class="muted">Nothing needs you right now.</div>') + '</div>';
+  /* yesterday vs the same weekday over the 4 weeks before */
+  var wk = [7, 14, 21, 28].map(function (k) { return addDays(y, -k); }), base = { c: 0, o: 0, p: 0 }, perM = {}, perMb = {};
+  rows('daily').forEach(function (r) { var d = day(r.date); if (d === y) { perM[r.machine] = perM[r.machine] || { c: 0, o: 0, s: r.system }; perM[r.machine].c += n(r.collected); perM[r.machine].o += n(r.orders); }
+    if (wk.indexOf(d) >= 0) { base.c += n(r.collected) / 4; base.o += n(r.orders) / 4; base.p += (n(r.costed_net) - n(r.cogs) - n(r.card_fee) - n(r.ai_fee)) / 4; perMb[r.machine] = (perMb[r.machine] || 0) + n(r.orders) / 4; } });
+  var best = Object.keys(perM).sort(function (a, b) { return perM[b].c - perM[a].c; })[0];
+  var quiet = Object.keys(perMb).filter(function (m) { return perMb[m] >= 2 && (!perM[m] || perM[m].o === 0); });
+  var wd = new Date(y + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  h += '<div class="card"><h2>Yesterday <small>' + niceDate(y) + ', against an average ' + wd + '</small></h2><div class="kpis">' +
+    kpi('Collected', $(yest.collected), chg(yest.collected, base.c) + ' vs ' + $(base.c)) + kpi('Sales', yest.orders, chg(yest.orders, base.o) + ' vs ' + Math.round(base.o)) +
+    kpi('Profit before bills', $(yest.gp - yest.fees), chg(yest.gp - yest.fees, base.p) + ' vs ' + $(base.p)) + kpi('Best machine', best ? esc(best) : '—', best ? $(perM[best].c) + ' from ' + perM[best].o + ' sales' : '') + '</div>' +
+    (quiet.length ? '<div class="alert"><div class="dot"></div><div><b>No sales yesterday</b><span>' + quiet.map(esc).join(', ') + ' usually sell' + (quiet.length > 1 ? '' : 's') + ' on a ' + wd + '. Check the machine is on and the card reader works.</span></div></div>' : '<div class="tip">Every machine that usually sells on a ' + wd + ' made sales.</div>') + '</div>';
+  /* machines at a glance */
+  var since = addDays(t, -13), ml = machineList().map(function (x) { var a = period(addDays(t, -29), t, function (r) { return r.machine === x.m; }), b = period(addDays(t, -59), addDays(t, -30), function (r) { return r.machine === x.m; });
+    var d14 = sumBy(since, t, function (r, d) { return d; }, function (r) { return r.machine === x.m; }), arr = []; for (var i = 13; i >= 0; i--) { var d = addDays(t, -i); arr.push(d14[d] ? d14[d].c : 0); }
+    return { m: x.m, sys: x.sys, today: arr[13], arr: arr, c: a.collected, prev: b.collected }; }).filter(function (x) { return x.c || x.prev; }).sort(function (a, b) { return b.c - a.c; });
+  h += '<div class="card"><h2>Machines <small>today · last 14 days · last 30 days</small></h2>' + ml.map(function (x) {
+    return '<div class="visit" onclick="openMach(\'' + esc(x.m).replace(/'/g, "\\'") + '\')"><div style="min-width:0"><div class="m">' + mName(x.m, x.sys) + '</div><div class="r">today <b class="num">' + $(x.today) + '</b></div></div>' +
+      '<div style="display:flex;align-items:center;gap:12px">' + spark(x.arr) + '<div class="when" style="color:var(--ink)">' + $(x.c) + '<div class="r">' + chg(x.c, x.prev) + '</div></div></div></div>'; }).join('') +
+    '<div class="tip">Tap a machine for its day-by-day sales, profit, best sellers and restock history.</div></div>';
+  h += '<div class="card"><h2>Next restocks</h2>' + visitList(rows('next_restock').slice(0, 4)) + '<button class="btn ghost" onclick="go(\'restock\')" style="margin-top:6px">See all and packing lists</button></div>';
+  var st = D.status || {}, rv = rows('restock_visits').map(function (r) { return String(r.last_restock || ''); }).sort().slice(-1)[0];
+  h += '<div class="card"><h2>Data health</h2><div class="muted">Sales checked every 5 minutes; last check ' + esc(String(st.last_sync || '—').slice(5, 16)) + '. Data through ' + niceDate(st.data_through) + '.<br>Latest restock on record: ' + (rv ? niceDate(rv) : '—') + ' (restock records come from the cooler platform each morning).</div></div>';
+  return h;
+}
+
+/* ------- Sales */
+function pageSales() {
+  var R = rangeOf(PER), cur = period(R.from, R.to), prev = period(R.pfrom, R.pto), cs = period(R.from, R.to, sys('Cooler')), cv = period(R.from, R.to, sys('Tech')), ps = period(R.pfrom, R.pto, sys('Cooler')), pv = period(R.pfrom, R.pto, sys('Tech'));
+  var h = perSeg() + '<div class="kpis">' +
+    kpi('Collected', $(cur.collected), chg(cur.collected, prev.collected) + ' vs the ' + R.len + ' days before<br>snacks ' + $(cs.collected) + ' ' + chg(cs.collected, ps.collected) + ' · tech ' + $(cv.collected) + ' ' + chg(cv.collected, pv.collected)) +
+    kpi('Sales', cur.orders.toLocaleString(), chg(cur.orders, prev.orders) + ' · ' + $(cur.orders ? cur.collected / cur.orders : 0, 2) + ' per sale') +
+    kpi('Profit after fees', $(cur.gp - cur.fees), chg(cur.gp - cur.fees, prev.gp - prev.fees) + '<br>snacks ' + $(cs.gp - cs.fees) + ' · tech ' + $(cv.gp - cv.fees)) +
+    kpi('Per day', $(cur.collected / R.len), $((cur.gp - cur.fees) / R.len) + ' profit a day') + '</div>';
+  var g = GRAIN === 'auto' ? (R.len <= 45 ? 'day' : (R.len <= 200 ? 'week' : 'month')) : GRAIN;
+  var key = g === 'day' ? function (r, d) { return d; } : (g === 'week' ? function (r, d) { return weekStart(d); } : function (r, d) { return d.slice(0, 7); });
+  var agg = sumBy(R.from, R.to, key), keys = [], t = R.to;
+  if (g === 'day') for (var d = R.from; d <= t; d = addDays(d, 1)) keys.push(d); else keys = Object.keys(agg).sort();
+  var items = keys.map(function (k) { var a = agg[k] || { h: 0, v: 0, c: 0, o: 0 }; var lab = g === 'month' ? monLabel(k) : niceDate(k).replace(/^\w+, /, '');
+    return { label: lab, a: a.h, b: a.v, faded: (g === 'day' && k === t) || (g === 'week' && (k === weekStart(t) || k < R.from)) || (g === 'month' && (k === t.slice(0, 7) || k < R.from.slice(0, 7) || (k === R.from.slice(0, 7) && R.from.slice(8) !== '01'))), tip: (g === 'week' ? 'Week of ' : '') + lab + ': ' + $(a.c) + ' (snacks ' + $(a.h) + ', tech ' + $(a.v) + ') · ' + a.o + ' sales' }; });
+  var full = items.filter(function (x) { return !x.faded; }), avg = full.length ? full.reduce(function (s, x) { return s + x.a + x.b; }, 0) / full.length : 0;
+  h += '<div class="card"><h2>Money collected <small>' + R.label + '</small></h2><div class="seg">' + [['auto', 'Auto'], ['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']].map(function (o) { return '<button class="' + (GRAIN === o[0] ? 'on' : '') + '" onclick="GRAIN=\'' + o[0] + '\';render()">' + o[1] + '</button>'; }).join('') + '</div>' +
+    stack(items, { names: ['Snacks & drinks', 'Tech'], avg: avg }) + '<div class="tip">Faded bars are partial: the current ' + g + ' so far, or a ' + g + ' cut off at the start of the period. The dashed line is the average ' + g + '. Tap a bar for the split.</div></div>';
+  var rv = {}; rows('restock_visits').forEach(function (r) { rv[r.machine] = r; });
+  var mach = {}; rows('machines').forEach(function (r) { mach[r.machine] = r; });
+  var mrows = machineList().map(function (x) { var f = function (r) { return r.machine === x.m; }, a = period(R.from, R.to, f), b = period(R.pfrom, R.pto, f), a30 = period(addDays(t, -29), t, f);
+    return { m: x.m, sys: x.sys, c: a.collected, prev: b.collected, p: a.gp - a.fees, mg: a.net ? (a.gp - a.fees) / a.net : 0, v: rv[x.m] ? n(rv[x.m].visits_last_30_days) : null, ppv: rv[x.m] && n(rv[x.m].visits_last_30_days) ? (a30.gp - a30.fees) / n(rv[x.m].visits_last_30_days) : null }; })
+    .filter(function (r) { return r.c || r.prev; }).sort(function (a, b) { return b.c - a.c; });
+  h += '<div class="card"><h2>By machine <small>' + R.label + ' · tap for detail</small></h2><div class="scroll"><table><tr><th>Machine</th><th class="n">Collected</th><th class="n">Change</th><th class="n">Profit</th><th class="n">Margin</th><th class="n">Visits 30d</th><th class="n">Profit / visit</th></tr>' +
+    mrows.map(function (r) { return '<tr style="cursor:pointer" onclick="openMach(\'' + esc(r.m).replace(/'/g, "\\'") + '\')"><td>' + mName(r.m, r.sys) + '</td><td class="n">' + $(r.c) + '</td><td class="n">' + chg(r.c, r.prev) + '</td><td class="n">' + $(r.p) + '</td><td class="n">' + Math.round(r.mg * 100) + '%</td><td class="n">' + (r.v === null ? '—' : r.v) + '</td><td class="n">' + (r.ppv === null ? '—' : $(r.ppv)) + '</td></tr>'; }).join('') +
+    '</table></div><div class="tip">Profit = sales before tax minus product cost, card and AI fees (monthly bills aren\'t split by machine). Profit per visit uses the last 30 days: low numbers are stops worth visiting less often. Tech visits aren\'t recorded.</div></div>';
+  var hrs = rows('cooler_hours_90d'), mx = Math.max.apply(null, hrs.map(function (r) { return n(r.orders); }).concat([1])), grid = {};
+  hrs.forEach(function (r) { grid[r.weekday_num + '_' + r.hour] = n(r.orders); });
+  var hh = '<table class="heat"><tr><td></td>' + [6, 9, 12, 15, 18, 21].map(function (x) { return '<td colspan="3" class="muted" style="font-size:10px">' + (x % 12 || 12) + (x < 12 ? 'a' : 'p') + '</td>'; }).join('') + '</tr>';
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (w, i) { hh += '<tr><td class="muted" style="font-size:11px;padding-right:4px">' + w + '</td>';
+    for (var x = 6; x < 24; x++) { var v = grid[(i + 1) + '_' + x] || 0; hh += '<td><div class="c" title="' + w + ' ' + x + ':00 · ' + v + ' sales" style="background:rgba(var(--heat),' + (0.06 + 0.94 * v / mx).toFixed(2) + ')"></div></td>'; } hh += '</tr>'; });
+  h += '<div class="card"><h2>Busiest hours <small>snacks & drinks, last 90 days</small></h2>' + hh + '</table><div class="tip">Darker = more sales. Restocking just before the busy evening hours (5–9 pm) keeps best sellers in when they sell most.</div></div>';
+  return h;
+}
+
+/* ------- One machine */
+function pageMach() {
+  var list = machineList().sort(function (a, b) { return a.m < b.m ? -1 : 1; }), m = MACH || (list[0] || {}).m, x = list.filter(function (l) { return l.m === m; })[0] || { sys: '' }, t = day(D.now);
+  var from = MDAYS === 'all' ? firstDay() : addDays(t, -(MDAYS - 1)), f = function (r) { return r.machine === m; };
+  var agg = sumBy(from, t, function (r, d) { return d; }, f), days = [];
+  for (var d = from; d <= t; d = addDays(d, 1)) days.push({ d: d, a: agg[d] || { c: 0, o: 0, p: 0, h: 0, v: 0 } });
+  var past = days.filter(function (z) { return z.d !== t; }), tot = past.reduce(function (s, z) { return s + z.a.c; }, 0), avg = past.length ? tot / past.length : 0;
+  var bestD = past.slice().sort(function (a, b) { return b.a.c - a.a.c; })[0], zero = past.filter(function (z) { return !z.a.o; }).length;
+  var a = period(from, t, f), plen = days.length, b = period(addDays(from, -plen), addDays(from, -1), f);
+  var h = '<button class="btn ghost" onclick="go(\'sales\')">‹ All machines</button> <select onchange="openMach(this.value)" style="margin-left:6px">' + list.map(function (l) { return '<option' + (l.m === m ? ' selected' : '') + '>' + esc(l.m) + '</option>'; }).join('') + '</select>' +
+    '<div class="seg" style="margin-top:10px">' + [[14, '14 days'], [30, '30 days'], [90, '90 days'], ['all', 'All']].map(function (o) { return '<button class="' + (MDAYS === o[0] ? 'on' : '') + '" onclick="MDAYS=' + (o[0] === 'all' ? "'all'" : o[0]) + ';render()">' + o[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="kpis">' + kpi('Collected', $(a.collected), chg(a.collected, b.collected) + ' vs the ' + plen + ' days before') + kpi('Per day', $(avg), a.orders + ' sales in total') +
+    kpi('Profit after fees', $(a.gp - a.fees), Math.round(a.net ? (a.gp - a.fees) / a.net * 100 : 0) + '% margin') + kpi('Best day', bestD ? $(bestD.a.c) : '—', (bestD ? niceDate(bestD.d) : '') + ' · ' + zero + ' day' + (zero === 1 ? '' : 's') + ' with no sales') + '</div>';
+  var items = days.map(function (z) { var lab = niceDate(z.d).replace(/^\w+, /, ''); return { label: lab, a: z.a.c, faded: z.d === t, tip: niceDate(z.d) + ': ' + $(z.a.c) + ' · ' + z.a.o + ' sales · ' + $(z.a.p) + ' profit' }; });
+  if (items.length > 120) { var wk = {}; days.forEach(function (z) { var k = weekStart(z.d); wk[k] = wk[k] || { c: 0, o: 0 }; wk[k].c += z.a.c; wk[k].o += z.a.o; });
+    items = Object.keys(wk).sort().map(function (k) { return { label: niceDate(k).replace(/^\w+, /, ''), a: wk[k].c, faded: k === weekStart(t), tip: 'Week of ' + niceDate(k) + ': ' + $(wk[k].c) + ' · ' + wk[k].o + ' sales' }; }); avg = avg * 7; }
+  h += '<div class="card"><h2>' + mName(m, x.sys) + ' <small>' + (items.length === days.length ? 'day by day' : 'week by week') + '</small></h2>' + stack(items, { avg: avg }) + '<div class="tip">The faded bar is today so far. The dashed line is the average.</div></div>';
+  var rv = rows('restock_visits').filter(f)[0], nx = rows('next_restock').filter(function (r) { return String(r.machines || r.stop).split(', ').indexOf(m) >= 0; })[0];
+  if (x.sys !== 'Tech') {
+    h += '<div class="card"><h2>Restocking</h2><div class="kpis">' + kpi('Last restock', rv ? niceDate(rv.last_restock) : '—', rv ? n(rv.visits_last_30_days) + ' visits in 30 days' : '') + kpi('Usual gap', rv ? n(rv.days_between_visits) + ' days' : '—', 'between visits') +
+      kpi('Next visit', nx ? (nx.skipped === 'optional' ? 'Optional' : whenLabel(nx.next_visit)) : '—', nx ? esc(nx.reason) : '') + '</div>' + (nx ? '<button class="btn ghost" onclick="openStop(\'' + esc(nx.stop).replace(/'/g, "\\'") + '\')">Open packing list</button>' : '') + '</div>';
+    var pe = rows('par_estimates').filter(f), cost = {}; rows('refill_lines').filter(f).forEach(function (r) { cost[r.product] = r; });
+    pe.sort(function (p, q) { return n(q.sold_per_week) - n(p.sold_per_week); });
+    h += '<div class="card"><h2>What sells here <small>items a week</small></h2><div class="scroll"><table><tr><th>Product</th><th class="n">Sold / wk</th><th class="n">Usual stock</th><th class="n">Left now</th></tr>' +
+      pe.slice(0, 25).map(function (p) { var c = cost[p.product] || {}; return '<tr><td>' + esc(p.product) + '</td><td class="n">' + n(p.sold_per_week).toFixed(1) + '</td><td class="n">' + (p.your_par || p.estimated_par) + '</td><td class="n">' + (c.left_est === undefined ? '' : n(c.left_est)) + '</td></tr>'; }).join('') +
+      '</table></div>' + (pe.length > 25 ? '<div class="tip">Top 25 of ' + pe.length + ' products.</div>' : '') + '</div>';
+  }
+  var rec = days.slice().reverse().slice(0, 60);
+  h += '<div class="card"><h2>Day by day <small>newest first</small></h2><div class="scroll"><table><tr><th>Date</th><th class="n">Collected</th><th class="n">Sales</th><th class="n">Profit</th></tr>' +
+    rec.map(function (z) { return '<tr><td>' + niceDate(z.d) + '</td><td class="n">' + $(z.a.c, 2) + '</td><td class="n">' + z.a.o + '</td><td class="n">' + $(z.a.p, 2) + '</td></tr>'; }).join('') + '</table></div>' + (days.length > 60 ? '<div class="tip">Latest 60 days shown.</div>' : '') + '</div>';
+  return h;
+}
+
+function feeSplit(from, to) { var o = { hc: 0, ha: 0, vc: 0, ref: 0 }; rows('daily').forEach(function (r) { var d = day(r.date); if (d < from || d > to) return;
+  if (r.system === 'Tech') o.vc += n(r.card_fee); else { o.hc += n(r.card_fee); o.ha += n(r.ai_fee); } o.ref += n(r.refunds); }); return o; }
+function moneyBreakdown() {
+  var R = rangeOf(PER), s = period(R.from, R.to, sys('Cooler')), v = period(R.from, R.to, sys('Tech')), f = feeSplit(R.from, R.to), all = period(R.from, R.to);
+  var line = function (l, val, sub, cls) { return '<tr><td>' + l + (sub ? '<div class="muted" style="font-size:11px">' + sub + '</div>' : '') + '</td><td class="n' + (cls ? ' ' + cls : '') + '">' + val + '</td></tr>'; };
+  var col = function (a, nm) { return '<div class="card" style="box-shadow:none;margin:0"><h2>' + nm + '</h2><table>' + line('Sales before tax', $(a.net)) + line('Product cost', '-' + $(a.cogs)) + line('<b>Gross profit</b>', '<b>' + $(a.gp) + '</b>', Math.round(a.net ? a.gp / a.net * 100 : 0) + '% margin') + line('Sales tax collected', $(a.tax), 'held for the state, not spendable') + '</table></div>'; };
+  return '<div class="card"><h2>Profit, fees & tax <small>' + R.label + '</small></h2>' + perSeg() +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">' + col(s, 'Snacks & drinks') + col(v, 'Tech machine') + '</div>' +
+    '<table style="margin-top:10px">' + line('Snacks: card fees', '-' + $(f.hc), '5% of each payment') + line('Snacks: AI recognition fees', '-' + $(f.ha), '$0.04 per sale') + line('Tech: card fees', '-' + $(f.vc), '3% + $0.10 per sale') +
+    line('Monthly bills', '-' + $(all.fixed), 'both platforms, spread over the days') + line('<b>Profit after everything</b>', '<b>' + $(all.profit) + '</b>', Math.round(all.net ? all.profit / all.net * 100 : 0) + '% of sales before tax · fuel and labor not included', all.profit >= 0 ? 'up' : 'down') +
+    line('Refunds', $(f.ref, 2), 'already left out of money collected') + '</table></div>';
+}
+function techExtra() {
+  var lost = rows('tech_lost_sales'), prods = rows('tech_products_90d'), pp = rows('tech_price_periods'), h = '';
+  if (lost.length) h += '<div class="card"><h2>What empty slots cost <small>a week</small></h2><div class="scroll"><table><tr><th>Category</th><th class="n">Empty</th><th class="n">Normally / wk</th><th class="n">Missed / wk</th><th class="n">Profit missed</th></tr>' +
+    lost.map(function (r) { return '<tr><td>' + esc(r.category) + '</td><td class="n">' + n(r.empty_aisles) + ' of ' + n(r.aisles) + '</td><td class="n">' + n(r.normal_units_per_week).toFixed(1) + '</td><td class="n">' + n(r.lost_units_per_week).toFixed(1) + '</td><td class="n">' + $(r.lost_profit_per_week) + '</td></tr>'; }).join('') +
+    '</table></div><div class="tip">Each category\'s normal weekly sales shared across its slots, times the slots empty now. Some customers buy something else instead, so the real loss is a bit lower.</div>' + doThis(lost.some(function (r) { return n(r.empty_aisles) > 0; }) ? 'Fill the empty aisles on the next visit; that is about ' + $(lost.reduce(function (s, r) { return s + n(r.lost_profit_per_week); }, 0) * 4.3) + ' a month you are leaving behind.' : '') + '</div>';
+  if (pp.length) { var best = pp.slice().sort(function (a, b) { return n(b.profit_per_week) - n(a.profit_per_week); })[0];
+    h += '<div class="card"><h2>Power bank price test <small>which price kept the most dollars a week</small></h2><div class="muted" style="margin-bottom:8px">Best so far: <b>' + $(best.price, 2) + '</b>, about <b>' + $(best.profit_per_week) + '</b> profit a week.</div><div class="scroll"><table><tr><th>Price</th><th>Period</th><th class="n">Weeks</th><th class="n">Power banks / wk</th><th class="n">Cost each</th><th class="n">Profit / wk</th></tr>' +
+    pp.map(function (r) { return '<tr><td>' + $(r.price, 2) + '</td><td class="muted">' + esc(r.from_week) + ' to ' + esc(r.to_week) + '</td><td class="n">' + n(r.weeks) + '</td><td class="n">' + n(r.techs_per_week).toFixed(1) + '</td><td class="n">' + $(r.cost_per_tech, 2) + '</td><td class="n">' + $(r.profit_per_week) + '</td></tr>'; }).join('') +
+    '</table></div><div class="tip">Costs and empty slots changed over time too, so compare periods when the machine was full.</div>' + doThis('Keep power banks at ' + $(best.price, 2) + ', the price that kept the most profit a week. Test a new price for at least 3 full weeks with the machine full before judging it.') + '</div>'; }
+  return h;
+}
+
+function monthAgg(m) {
+  var a = { m: m, c: 0, t: 0, cogs: 0, gp: 0, f: 0, days: {} }, fc = 0;
+  rows('daily').forEach(function (r) { var d = day(r.date); if (d.slice(0, 7) !== m) return; a.c += n(r.collected); a.t += n(r.tax); a.cogs += n(r.cogs); a.gp += n(r.costed_net) - n(r.cogs); a.f += n(r.card_fee) + n(r.ai_fee); a.days[d] = 1; });
+  rows('fixed_costs').forEach(function (r) { if (r.month === m) fc += n(r.amount); });
+  a.bills = fc; a.profit = a.gp - a.f - fc; a.margin = a.c ? a.profit / a.c : 0; return a;
+}
+function monLabel(m, y) { var d = new Date(m + '-15T12:00:00Z'); return d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }) + (y ? ' ' + m.slice(2, 4) : ''); }
+function pageMoney() {
+  var months = {}; rows('daily').forEach(function (r) { months[day(r.date).slice(0, 7)] = 1; });
+  var ml = Object.keys(months).sort().slice(-12), A = ml.map(monthAgg), cur = A[A.length - 1], today = day(D.now);
+  var dim = new Date(Date.UTC(+cur.m.slice(0, 4), +cur.m.slice(5, 7), 0)).getUTCDate(), elapsed = Math.max(1, +today.slice(8, 10) - (today.slice(0, 7) === cur.m ? 0 : 0));
+  var paceF = cur.m === today.slice(0, 7) ? dim / elapsed : 1, last = A.length > 1 ? A[A.length - 2] : cur;
+  var p30 = period(addDays(today, -29), today);
+  // monthly bills count in full; only sales-driven parts scale with pace
+  var billsEst = cur.bills || last.bills, projC = cur.c * paceF, projP = (cur.gp - cur.f) * paceF - billsEst;
+  var h = '<div class="kpis">' +
+    kpi(monLabel(cur.m) + ' so far', $(cur.profit), 'profit from ' + $(cur.c) + ' collected') +
+    kpi('On pace for', $(projP), 'profit this month · ' + $(projC) + ' collected · ' + chg(projP, last.profit) + ' vs ' + monLabel(last.m)) +
+    kpi('Profit margin', Math.round(last.margin * 100) + '%', 'of every dollar collected in ' + monLabel(last.m)) +
+    kpi('Profit per day', $(p30.profit / 30), 'last 30 days') + '</div>';
+  // stacked chart: where each dollar went
+  var W = 360, H = 230, top = 20, bot = 22, ch = H - top - bot, bw = W / A.length, pad = Math.min(5, bw * 0.16);
+  var max = Math.max.apply(null, A.map(function (a, i) { return i === A.length - 1 ? Math.max(a.c, projC) : a.c; }).concat([1]));
+  var y = function (v) { return top + ch - v / max * ch; }, g = '';
+  [0.25, 0.5, 0.75, 1].forEach(function (t) { var yy = top + ch - t * ch; g += '<line x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)" stroke-dasharray="3 4"/>'; });
+  A.forEach(function (a, i) {
+    var x = i * bw + pad, w = bw - pad * 2, isCur = i === A.length - 1 && paceF > 1, segs = [
+      ['Profit', Math.max(0, a.profit), 'var(--brand)', 1], ['Stock cost', a.cogs, 'var(--violet)', .55], ['Fees + bills', a.f + a.bills + Math.min(0, a.profit), 'var(--warn)', .55], ['Sales tax', a.t, 'var(--mute)', .35]];
+    if (isCur) { var yp = y(projC); g += '<rect x="' + x + '" y="' + yp + '" width="' + w + '" height="' + (top + ch - yp) + '" rx="4" fill="none" stroke="var(--brand)" stroke-dasharray="4 3" opacity=".7"><title>On pace for ' + $(projC) + ' collected</title></rect>'; }
+    var base = top + ch;
+    segs.forEach(function (s) { if (s[1] <= 0) return; var hh = s[1] / max * ch; base -= hh; g += '<rect x="' + x + '" y="' + base + '" width="' + w + '" height="' + hh + '" fill="' + s[2] + '" opacity="' + s[3] + '"><title>' + monLabel(a.m, 1) + ' · ' + s[0] + ': ' + $(s[1]) + '</title></rect>'; });
+    g += '<text x="' + (x + w / 2) + '" y="' + (y(a.c) - 6) + '" font-size="8" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono,monospace">' + $(a.profit / 1000, 1) + 'k</text>';
+    g += '<text x="' + (x + w / 2) + '" y="' + (H - 6) + '" font-size="10" text-anchor="middle" fill="' + (isCur ? 'var(--brand)' : 'var(--mute)') + '">' + monLabel(a.m) + '</text>';
+  });
+  var leg = [['Profit', 'var(--brand)', 1], ['Stock cost', 'var(--violet)', .55], ['Fees + bills', 'var(--warn)', .55], ['Sales tax', 'var(--mute)', .35]].map(function (l) { return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px"><i style="width:10px;height:10px;border-radius:3px;background:' + l[1] + ';opacity:' + l[2] + ';display:inline-block"></i>' + l[0] + '</span>'; }).join('');
+  h += moneyBreakdown();
+  h += '<div class="card"><h2>Where the money went <small>each month, all machines</small></h2><div class="muted" style="margin-bottom:8px">' + leg + '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">' + g + '</svg>' +
+    '<div class="tip">Each bar is the total collected, split into what you kept and where the rest went. The number on top is profit. ' + (paceF > 1 ? 'The dashed outline is where ' + monLabel(cur.m) + ' is heading at the current pace.' : '') + ' Tap a bar section for the amount.</div></div>';
+  h += '<div class="card"><h2>By month <small>all machines</small></h2><div class="scroll"><table><tr><th>Month</th><th class="n">Collected</th><th class="n">Profit</th><th class="n">Margin</th><th class="n">Stock</th><th class="n">Fees</th><th class="n">Bills</th><th class="n">Tax</th></tr>' +
+    A.slice().reverse().map(function (a) { return '<tr><td style="white-space:nowrap">' + monLabel(a.m, 1) + '</td><td class="n">' + $(a.c) + '</td><td class="n"><b>' + $(a.profit) + '</b></td><td class="n">' + Math.round(a.margin * 100) + '%</td><td class="n">' + $(a.cogs) + '</td><td class="n">' + $(a.f) + '</td><td class="n">' + $(a.bills) + '</td><td class="n">' + $(a.t) + '</td></tr>'; }).join('') +
+    '</table></div><div class="tip">Sales tax is money held for the state, not profit. Bills are both platforms\' monthly charges on file.</div></div>';
+  h += unpaidCard() + benchmarks() + clubAndPrices();
+  return h;
+}
+
+/* ------- tech missing stock, aisle layout, restock calendar, benchmarks, club orders, price check, Mark stop done */
+function techMissing() {
+  var ph = rows('tech_phantom'), bad = ph.filter(function (r) { return r.status !== 'OK'; }); if (!ph.length) return '';
+  var likely = ph.filter(function (r) { return r.status === 'Likely empty'; }), cost = bad.reduce(function (s, r) { return s + n(r.cost_at_risk); }, 0);
+  return '<div class="card"><h2>Aisles that may be empty <small>the platform shows stock, but they may not sell</small></h2>' +
+    (bad.length ? '<div class="muted" style="margin-bottom:8px"><b>' + likely.length + '</b> likely empty, ' + (bad.length - likely.length) + ' to check · ' + $(cost) + ' of stock at cost in question</div><div class="scroll"><table><tr><th class="n">Aisle</th><th>Product</th><th class="n">System says</th><th>Status</th></tr>' +
+      bad.map(function (r) { return '<tr><td class="n">' + esc(r.aisle) + '</td><td>' + esc(r.product) + '<div class="muted" style="font-size:12px">' + esc(r.why) + '</div></td><td class="n">' + n(r.tech_stock) + '</td><td><span class="pill ' + (r.status === 'Likely empty' ? 'bad' : 'warn') + '">' + esc(r.status) + '</span></td></tr>'; }).join('') + '</table></div>'
+      : '<div class="muted">Every aisle with stock is selling normally.</div>') +
+    '<div class="tip">The platform\'s count is items loaded minus items sold, so it never sees items taken by hand. A failed vend (paid, nothing dropped) on an aisle the platform thinks is stocked means it is empty, short-loaded or jammed. Open those aisles and count.</div></div>';
+}
+function techLayoutCard() {
+  var L = rows('tech_layout'), mix = rows('tech_mix_periods').filter(function (r) { return String(r.period) === '90'; }), sl = rows('tech_slots'); if (!L.length) return '';
+  var moves = L.filter(function (r) { return n(r.change) !== 0; }), fill = sl.reduce(function (s, r) { return s + n(r.cost_to_fill); }, 0);
+  var h = '<div class="card"><h2>Best aisle layout <small>to match what sold in the last 90 days</small></h2>' +
+    '<div class="' + (moves.length ? 'tip' : 'muted') + '" style="margin:0 0 10px">' + (moves.length ? moves.map(function (r) { var c = n(r.change); return (c > 0 ? 'Add ' + c + ' aisle' + (c > 1 ? 's' : '') + ' of ' : 'Take ' + (-c) + ' aisle' + (c < -1 ? 's' : '') + ' from ') + esc(String(r.category).toLowerCase()); }).join(' · ') : 'Today\'s aisle setup already matches what sells.') + '</div>' +
+    '<div class="scroll"><table><tr><th>Category</th><th class="n">Sold</th><th class="n">Aisles now → best</th></tr>' +
+    L.map(function (r) { var c = n(r.change); return '<tr><td>' + esc(r.category) + '</td><td class="n">' + Math.round(n(r.sales_share_pct)) + '%</td><td class="n">' + n(r.now_aisles) + ' → <b>' + n(r.rec_aisles) + '</b> ' + (c === 0 ? '' : '<span class="pill ' + (c > 0 ? 'warn' : 'bad') + '">' + (c > 0 ? '+' : '−') + Math.abs(c) + '</span>') + '<div class="muted" style="font-size:11px">' + n(r.now_spaces) + ' → ' + n(r.rec_spaces) + ' items</div></td></tr>'; }).join('') + '</table></div>';
+  if (mix.length) h += '<h2 style="margin:16px 0 6px">Restock budget split <small>' + $(fill) + ' fills every slot</small></h2><div class="scroll"><table><tr><th>Category</th><th class="n">Share of budget</th><th class="n">Spend</th><th class="n">Buys about</th></tr>' +
+    mix.map(function (r) { var amt = fill * n(r.share_budget_pct) / 100, uc = n(r.unit_cost); return '<tr><td>' + esc(r.category) + '</td><td class="n">' + Math.round(n(r.share_budget_pct)) + '%</td><td class="n">' + $(amt) + '</td><td class="n">' + (uc ? '~' + Math.floor(amt / uc) : '—') + '</td></tr>'; }).join('') + '</table></div>';
+  return h + '<div class="tip">Any of the 12 aisles (6 or 10 coils) can hold anything. This gives aisles out by share of items sold, biggest aisles first, at least one per category. Within power banks and audio, give each aisle a different color or brand, best sellers in the 10-coil aisles. The budget split follows what was spent on stock that sold.</div></div>';
+}
+function restockCalendar() {
+  var ev = rows('restock_events'); if (!ev.length) return '';
+  var t = day(D.now), days = []; for (var i = 29; i >= 0; i--) days.push(addDays(t, -i));
+  var ms = {}; ev.forEach(function (e) { if (e.date >= days[0] && e.type !== 'Stock adjusted') ms[e.machine] = (ms[e.machine] || 0) + 1; });
+  rows('machines').forEach(function (m) { var nm = m.system === 'Tech' ? 'Harbor Point Mall (tech)' : m.machine; if (!(nm in ms)) ms[nm] = 0; });
+  var names = Object.keys(ms).sort(function (a, b) { return ms[b] - ms[a] || a.localeCompare(b); });
+  var W = 360, lw = 96, rh = 18, top = 4, H = top + names.length * rh + 18, cw = (W - lw) / days.length, g = '';
+  names.forEach(function (m, r) { var y = top + r * rh; g += '<rect x="' + lw + '" y="' + (y + 2) + '" width="' + (W - lw) + '" height="' + (rh - 4) + '" rx="4" fill="var(--line)"/><text x="' + (lw - 5) + '" y="' + (y + rh / 2 + 3) + '" font-size="9" text-anchor="end" fill="var(--mute)">' + esc(m.replace('Harbor Point Mall (tech)', 'Tech (mall)')).slice(0, 18) + '</text>'; });
+  var seen = {};
+  ev.forEach(function (e) { if (e.date < days[0] || e.type === 'Stock adjusted') return; var r = names.indexOf(e.machine), c = days.indexOf(e.date); if (r < 0 || c < 0 || seen[r + '|' + c]) return; seen[r + '|' + c] = 1;
+    g += '<circle cx="' + (lw + c * cw + cw / 2) + '" cy="' + (top + r * rh + rh / 2) + '" r="' + Math.min(5, cw / 2 - .5) + '" fill="' + (e.type === 'Tech load' ? 'var(--violet)' : 'var(--brand)') + '"><title>' + esc(niceDate(e.date) + ' · ' + e.machine + ': ' + (e.type === 'Tech load' ? e.units + ' loaded' : 'restocked' + (e.who ? ' by ' + e.who : '') + (e.detail ? ' (' + e.detail + ')' : ''))) + '</title></circle>'; });
+  [0, 10, 20, 29].forEach(function (c) { g += '<text x="' + (lw + c * cw + cw / 2) + '" y="' + (H - 4) + '" font-size="8" text-anchor="middle" fill="var(--mute)">' + esc(niceDate(days[c]).replace(/^\w+, /, '')) + '</text>'; });
+  var last = {}; ev.forEach(function (e) { if (e.type === 'Stock adjusted') return; if (!last[e.machine] || e.date > last[e.machine].date) last[e.machine] = e; });
+  var lr = Object.keys(last).map(function (m) { var d = Math.round((new Date(t + 'T12:00:00Z') - new Date(last[m].date + 'T12:00:00Z')) / 864e5); return { m: m, e: last[m], d: d }; }).sort(function (a, b) { return a.d - b.d; });
+  return '<div class="card"><h2>Restock calendar <small>last 30 days</small></h2><div class="muted" style="font-size:12px;margin-bottom:6px"><span style="color:var(--brand)">●</span> snack & drink restock &nbsp; <span style="color:var(--violet)">●</span> tech load</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">' + g + '</svg>' +
+    '<div class="scroll" style="margin-top:10px"><table><tr><th>Machine</th><th>Last restock</th><th class="n">Since</th><th>By</th></tr>' + lr.map(function (x) {
+      return '<tr><td>' + esc(x.m) + '</td><td>' + niceDate(x.e.date) + '</td><td class="n"><span class="pill ' + (x.d >= 10 ? 'bad' : (x.d >= 5 ? 'warn' : '')) + '">' + (x.d === 0 ? 'today' : x.d + 'd') + '</span></td><td class="muted">' + esc(x.e.who || (x.e.type === 'Tech load' ? x.e.units + ' loaded' : '')) + '</td></tr>'; }).join('') + '</table></div>' +
+    '<div class="tip">Snack restocks come from the cooler platform\'s stock record and from "Mark stop done" in this app. Tech loads are found when an aisle\'s stock goes up between two readings. Tap a dot for details.</div></div>';
+}
+function markDone(s) {
+  store('done_' + s, D.now); render();
+  var m = document.getElementById('doneMsg'); if (m) m.textContent = 'Demo only: the live app writes this to the restock log and rebuilds the plan within 10 minutes.';
+}
+function doneButton(s) { var at = store('done_' + s), recent = at && day(at) === day(D.now);
+  return '<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><b>Finished this stop?</b><div class="muted" id="doneMsg" style="font-size:13px">' + (recent ? 'Logged today at ' + esc(String(at).slice(11, 16)) + '.' : 'Tap when every machine here is filled. It logs the restock right away.') + '</div></div>' +
+    '<button class="btn" id="doneBtn" onclick="markDone(\'' + esc(s).replace(/'/g, "\\'") + '\')"' + (recent ? ' disabled' : '') + '>' + (recent ? '✓ Done today' : 'Mark stop done') + '</button></div>'; }
+function benchmarks() {
+  var t = day(D.now), from = addDays(t, -29), H = [], V = [];
+  rows('daily').forEach(function (r) { var d = day(r.date); if (d < from || d > t) return; (r.system === 'Tech' ? V : H).push(r); });
+  if (!H.length) return '';
+  var S = function (a, f) { return a.reduce(function (s, r) { return s + n(r[f]); }, 0); }, mset = {}; H.forEach(function (r) { if (n(r.orders) > 0) mset[r.machine] = 1; });
+  var hm = Object.keys(mset).length || 1, hC = S(H, 'collected'), hO = S(H, 'orders'), hU = S(H, 'units'), hCn = S(H, 'costed_net'), hCg = S(H, 'cogs'), vC = S(V, 'collected'), vN = S(V, 'net_ex_tax'), vG = S(V, 'cogs');
+  var fp = fixedPerDay(), fixed = Object.keys(fp).reduce(function (s, k) { return s + fp[k] * 30; }, 0), fees = S(H, 'card_fee') + S(H, 'ai_fee') + S(V, 'card_fee');
+  var np = (hCn - hCg) + (vN - vG) - fees - fixed, base = hCn + vN;
+  var prof = {}; H.forEach(function (r) { prof[r.machine] = (prof[r.machine] || 0) + n(r.costed_net) - n(r.cogs) - n(r.card_fee) - n(r.ai_fee); });
+  var vis = 0, vp = 0; rows('restock_visits').forEach(function (r) { if (prof[r.machine] !== undefined && n(r.visits_last_30_days)) { vis += n(r.visits_last_30_days); vp += prof[r.machine]; } });
+  var ppv = vis ? vp / vis : null, card = S(H, 'card_fee'), alt = hC * 0.029 + hO * 0.15;
+  var v = function (x, lo, hi) { return x > hi ? 'above' : (x >= lo ? 'within' : 'below'); };
+  var R = [
+    ['Sales per snack machine, per month', $(hC / hm), '$300–$800 at an average site', v(hC / hm, 300, 800), hm + ' machines; Harbor Point Mall pulls the average up'],
+    ['Average snack & drink sale', $(hC / hO, 2), '$2.45 per cashless vending sale', v(hC / hO, 2.2, 2.7), (hU / hO).toFixed(1) + ' items per sale: open-door coolers sell baskets'],
+    ['Snack & drink margin before fees', Math.round((hCn - hCg) / hCn * 100) + '%', 'about 50%', v((hCn - hCg) / hCn * 100, 45, 55), 'sales before tax minus product cost'],
+    ['Margin after fees & bills', Math.round(np / base * 100) + '%', '20–35% net', v(np / base * 100, 20, 35), 'industry figure also takes out commission, mileage and labor'],
+    ['Snack card fee', (card / hC * 100).toFixed(1) + '% (' + $(card) + ')', '2.9% + $0.15 a sale = ' + $(alt), card <= alt ? 'above' : 'below', card <= alt ? 'a flat 5% beats a per-sale fee on small tickets' : 'a per-sale rate would cost less'],
+    ['Profit per restock visit', ppv === null ? '—' : $(ppv), '$35–$75+ per visit', ppv === null ? 'within' : v(ppv, 35, 75), 'snack machines, last 30 days'],
+    ['Tech machine sales, per month', $(vC), '$1,000–$7,000', v(vC, 1000, 7000), 'one machine'],
+    ['Cashless share of sales', '100%', '78% of vending sales', 'above', 'every machine is card-only']];
+  var word = { above: 'Better', within: 'Typical', below: 'Worse' }, cls = { above: '', within: 'warn', below: 'bad' };
+  return '<div class="card"><h2>How you compare <small>last 30 days vs the vending industry</small></h2><div class="scroll"><table><tr><th>Measure</th><th class="n">You</th><th>Verdict</th></tr>' +
+    R.map(function (r) { return '<tr><td>' + esc(r[0]) + '<div class="muted" style="font-size:12px">Typical: ' + esc(r[2]) + ' · ' + esc(r[4]) + '</div></td><td class="n">' + r[1] + '</td><td><span class="pill ' + cls[r[3]] + '">' + word[r[3]] + '</span></td></tr>'; }).join('') +
+    '</table></div><div class="tip">Industry ranges: Crestmont Capital and VMFS USA (2026), Cantaloupe 2026 Micropayment Trends Report. Rough guides: sites vary a lot.</div></div>';
+}
+function clubAndPrices() {
+  var so = rows('club_orders'), pc = rows('price_check'), h = '';
+  if (so.length) { var ft = so.reduce(function (s, r) { return s + n(r.delivery_fee) + n(r.tip); }, 0);
+    h += '<div class="card"><h2>Warehouse Club delivery cost <small>' + so.length + ' orders · ' + $(ft) + ' in fees and tips</small></h2><div class="scroll"><table><tr><th>Date</th><th>Type</th><th class="n">Items</th><th class="n">Fee</th><th class="n">Tip</th></tr>' +
+      so.slice().reverse().map(function (r) { return '<tr><td>' + niceDate(r.date) + '</td><td class="muted">' + esc(r.delivery_type) + '</td><td class="n">' + $(r.items_subtotal) + '</td><td class="n">' + $(r.delivery_fee) + '</td><td class="n">' + $(r.tip) + '</td></tr>'; }).join('') +
+      '</table></div><div class="tip">Fewer, bigger standard deliveries cut this. Club shipping (2-day) has no fee or tip when nothing is urgent.</div></div>'; }
+  if (pc.length) { var cnt = {}; pc.forEach(function (r) { if (r.cheapest) cnt[r.cheapest] = (cnt[r.cheapest] || 0) + 1; });
+    var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0];
+    h += '<div class="card"><h2>Cheapest store per item <small>' + (top ? esc(top) + ' wins ' + cnt[top] + ' of ' + pc.length : '') + '</small></h2><div class="scroll"><table><tr><th>Product</th><th class="n">Club</th><th class="n">Depot</th><th class="n">Mart</th></tr>' +
+      pc.map(function (r) { var c = function (k, s) { var x = r[k]; return x === '' || x === undefined ? '—' : (r.cheapest === s ? '<b style="color:var(--brand)">$' + n(x).toFixed(2) + '</b>' : '$' + n(x).toFixed(2)); };
+        return '<tr><td>' + esc(r.product) + '</td><td class="n">' + c('club_per_unit', "Club") + '</td><td class="n">' + c('depot_per_unit', 'Depot') + '</td><td class="n">' + c('mart_per_unit', 'Mart') + '</td></tr>'; }).join('') +
+      '</table></div><div class="tip">Price per item from the last store check. The shopping list on the Restock page uses the store_prices tab, which has the newest prices.</div></div>'; }
+  return h;
+}
+
+/* ------- shell */
+function go(t) { TAB = t; OPEN = null; DRIVER = false; render(); window.scrollTo(0, 0); }
+/* ======= profit intelligence: date filters, best sellers by profit, and a "do this" instruction on every section ======= */
+var PPER = 30;
+var PPER_OPTS = [[7, '7 days'], [30, '30 days'], [90, '90 days'], ['mtd', 'This month'], ['lm', 'Last month'], [180, '6 months']];
+function pdLast() { var m = ''; (D.pdays || { rows: [] }).rows.forEach(function (r) { if (r[0] > m) m = r[0]; }); return m || day(D.now); }
+function pRange(p) { var t = pdLast(), from, to = t;
+  if (p === 'mtd') from = t.slice(0, 8) + '01';
+  else if (p === 'lm') { var f = new Date(t.slice(0, 8) + '01T12:00:00Z'); f.setUTCMonth(f.getUTCMonth() - 1); from = f.toISOString().slice(0, 10); to = addDays(t.slice(0, 8) + '01', -1); }
+  else from = addDays(t, -(p - 1));
+  var len = Math.round((new Date(to + 'T12:00:00Z') - new Date(from + 'T12:00:00Z')) / 864e5) + 1;
+  return { from: from, to: to, len: len, pfrom: addDays(from, -len), pto: addDays(from, -1),
+    label: p === 'mtd' ? 'this month' : (p === 'lm' ? 'last month' : 'last ' + p + ' days') }; }
+function pSeg() { return '<div class="seg">' + PPER_OPTS.map(function (o) { return '<button class="' + (PPER === o[0] ? 'on' : '') + '" onclick="PPER=' + (typeof o[0] === 'number' ? o[0] : "'" + o[0] + "'") + ';render()">' + o[1] + '</button>'; }).join('') + '</div>'; }
+function doThis(txt) { return txt ? '<div class="dothis"><b>Do this</b>' + txt + '</div>' : ''; }
+/** Totals per product for a date range. profit only counts sales with a known cost. */
+function prodAgg(sysCode, from, to) {
+  var P = {}; rows('plist').forEach(function (p) { if (p.sys === sysCode) P[p.k] = p; });
+  var o = {}; (D.pdays || { rows: [] }).rows.forEach(function (r) { var d = r[0], k = r[1]; if (d < from || d > to || !P[k]) return;
+    var a = o[k] || (o[k] = { k: k, product: P[k].product, category: P[k].category, price: n(P[k].price), u: 0, s: 0, c: 0, nc: 0, days: {} });
+    a.u += n(r[2]); a.s += n(r[3]); a.c += n(r[4]); a.nc += n(r[5]); a.days[d] = 1; });
+  Object.keys(o).forEach(function (k) { var a = o[k]; a.costed = a.s - a.nc; a.profit = a.costed - a.c; a.margin = a.costed > 0 ? a.profit / a.costed : null;
+    var cu = a.u * (a.costed / Math.max(a.s, 0.01)); a.each = cu > 0 ? a.profit / cu : null; a.unitCost = cu > 0 ? a.c / cu : null; });
+  return o;
+}
+function cheapest(product) { var best = null; rows('store_prices').forEach(function (r) { if (String(r.product).toLowerCase().trim() !== String(product).toLowerCase().trim()) return; var u = n(r.unit_cost); if (u > 0 && (!best || u < best.u)) best = { u: u, store: r.store, pack: r.pack_size }; }); return best; }
+/** One clear action per product, with its rough $ effect per month. */
+function prodActions(now, prev, R, sysCode) {
+  var list = Object.keys(now).map(function (k) { return now[k]; }), per = 30 / R.len;
+  var tot = list.reduce(function (s, a) { return s + Math.max(0, a.profit); }, 0), sorted = list.slice().sort(function (a, b) { return b.profit - a.profit; });
+  var topCut = sorted[Math.max(0, Math.floor(sorted.length * 0.15) - 1)], catBest = {};
+  sorted.forEach(function (a) { if (!catBest[a.category]) catBest[a.category] = a; });
+  var catMed = {}; var byC = {}; list.forEach(function (a) { (byC[a.category] = byC[a.category] || []).push(a.profit * per); });
+  Object.keys(byC).forEach(function (c) { var v = byC[c].sort(function (x, y) { return x - y; }); catMed[c] = v[Math.floor(v.length / 2)]; });
+  list.forEach(function (a) { var b = prev[a.k], pm = a.profit * per, um = a.u * per;
+    a.prevProfit = b ? b.profit : 0; a.trend = b && b.profit > 1 ? (a.profit / b.profit - 1) : null; a.pm = pm; a.share = tot ? a.profit / tot : 0;
+    var acts = [];
+    var ch = sysCode === 'S' ? cheapest(a.product) : null;
+    if (ch && a.unitCost && a.unitCost - ch.u > 0.03) { var sv = (a.unitCost - ch.u) * um; if (sv >= 2) acts.push({ t: 'Buy cheaper', v: sv, txt: 'Buy at ' + ch.store + ' for ' + $(ch.u, 2) + ' each instead of ' + $(a.unitCost, 2) + ': saves about ' + $(sv) + '/month.' }); }
+    if (a.each !== null && a.each < 0.35 && um >= 20) { var g = um * 0.9 * 0.25 - um * 0.1 * a.each; if (g > 2) acts.push({ t: 'Raise price', v: g, txt: 'Only ' + $(a.each, 2) + ' profit each. Raise the price by $0.25: about +' + $(g) + '/month even if 1 in 10 buyers stops.' }); }
+    if (a.margin !== null && a.margin < 0.15 && a.u >= 3) acts.push({ t: 'Fix or drop', v: Math.max(5, um * 0.3), txt: Math.round(a.margin * 100) + '% margin barely covers card fees. Raise the price or replace it.' });
+    if (topCut && a.profit >= topCut.profit && a.profit > 0 && (a.trend === null || a.trend > -0.1)) acts.push({ t: 'Get more', v: pm * 0.2, txt: 'Top earner (' + Math.round(a.share * 100) + '% of profit). Give it an extra facing or raise its par so it never runs out.' });
+    if (a.trend !== null && a.trend <= -0.3 && a.prevProfit * per >= 5) acts.push({ t: 'Check it', v: (a.prevProfit - a.profit) * per * 0.5, txt: 'Profit down ' + Math.round(-a.trend * 100) + '% (' + $((a.prevProfit - a.profit) * per) + '/month less). Check whether it ran out, moved slot, or the price changed. Fixing it wins back about half.' });
+    if (R.len >= 28 && pm < 4 && a.profit < (catBest[a.category] || a).profit * 0.15) { var rep = catBest[a.category]; if (rep && rep.k !== a.k) acts.push({ t: 'Swap out', v: Math.min(25, Math.max(0, (catMed[a.category] || 0) - pm)), txt: 'Earns only ' + $(pm) + '/month. Give its spot to ' + rep.product + ' (best seller in ' + a.category + ') or try a new item; a typical ' + a.category + ' item earns ' + $(catMed[a.category] || 0) + '/month.' }); }
+    acts.sort(function (x, y) { return y.v - x.v; }); a.act = acts[0] || { t: 'Keep', v: 0, txt: 'Doing its job. No change needed.' }; });
+  return list;
+}
+function actPill(t) { var c = { 'Get more': '', 'Buy cheaper': '', 'Raise price': 'warn', 'Check it': 'warn', 'Swap out': 'bad', 'Fix or drop': 'bad', 'Keep': 'mute' }[t]; return '<span class="pill ' + (c || '') + '">' + esc(t) + '</span>'; }
+function trendTxt(x) { if (x === null || x === undefined) return '<span class="muted">new</span>'; var p = Math.round(x * 100); return '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲' : '▼') + Math.abs(p) + '%</span>'; }
+/** Profit per week (or day) for the range, as bars, plus the instruction that goes with the direction. */
+function profitTrend(sysCode, R) {
+  var P = {}; rows('plist').forEach(function (p) { if (p.sys === sysCode) P[p.k] = 1; });
+  var weekly = R.len > 31, agg = {}, keys = [];
+  for (var d = R.from; d <= R.to; d = addDays(d, 1)) { var key = weekly ? weekStart(d) : d; if (keys.indexOf(key) < 0) keys.push(key); }
+  (D.pdays || { rows: [] }).rows.forEach(function (r) { if (r[0] < R.from || r[0] > R.to || !P[r[1]]) return; var key = weekly ? weekStart(r[0]) : r[0]; agg[key] = (agg[key] || 0) + (n(r[3]) - n(r[5]) - n(r[4])); });
+  return bars(keys.map(function (k) { return { label: niceDate(k), v: Math.max(0, agg[k] || 0), t: $(agg[k] || 0) + ' profit' + (weekly ? ' (week of ' + niceDate(k) + ')' : '') }; }), { h: 120 });
+}
+function intelPage(sysCode) {
+  var R = pRange(PPER), now = prodAgg(sysCode, R.from, R.to), prev = prodAgg(sysCode, R.pfrom, R.pto), list = prodActions(now, prev, R, sysCode);
+  var sum = function (o, f) { return Object.keys(o).reduce(function (s, k) { return s + f(o[k]); }, 0); };
+  var P = sum(now, function (a) { return a.profit; }), Pp = sum(prev, function (a) { return a.profit; }), S = sum(now, function (a) { return a.costed; }), U = sum(now, function (a) { return a.u; });
+  var h = pSeg() + '<div class="kpis">' + kpi('Profit', $(P), chg(P, Pp) + ' vs the ' + R.len + ' days before') + kpi('Profit a day', $(P / R.len), R.label) + kpi('Margin', S ? Math.round(P / S * 100) + '%' : '—', 'after product cost') + kpi('Items sold', Math.round(U).toLocaleString('en-US'), $(U ? P / U : 0, 2) + ' profit each') + '</div>';
+  var moves = list.filter(function (a) { return a.act.t !== 'Keep' && a.act.v >= 1; }), mv = moves.reduce(function (x, a) { return x + a.act.v; }, 0);
+  if (moves.length) h += '<div class="card" style="cursor:pointer" onclick="OPT_AREA=\'' + (sysCode === 'S' ? 'Products' : 'Tech') + '\';go(\'optimize\')"><b>' + moves.length + ' changes worth about ' + $(mv) + '/month</b> <span class="muted">→ see them on the Optimize page</span></div>';
+  // 2. trend
+  var dir = Pp > 0 ? P / Pp - 1 : null, topDrop = list.filter(function (a) { return a.prevProfit > a.profit; }).sort(function (a, b) { return (b.prevProfit - b.profit) - (a.prevProfit - a.profit); })[0];
+  h += '<div class="card"><h2>Profit ' + (R.len > 31 ? 'by week' : 'by day') + ' <small>' + R.label + '</small></h2>' + profitTrend(sysCode, R) +
+    doThis(dir === null ? 'Not enough history before this period to compare yet.' : (dir >= 0.05 ? 'Profit is up ' + Math.round(dir * 100) + '%. Keep the best sellers full; that is what is driving it.' :
+      (dir <= -0.05 ? 'Profit is down ' + Math.round(-dir * 100) + '%.' + (topDrop ? ' The biggest drop is ' + esc(topDrop.product) + ' (' + $(topDrop.prevProfit - topDrop.profit) + ' less). Check it first.' : '') : 'Flat versus the period before. Growth now comes from the moves above.'))) + '</div>';
+  // 3. best sellers by profit
+  var best = list.slice().sort(function (a, b) { return b.profit - a.profit; }).slice(0, 20);
+  h += '<div class="card"><h2>Best sellers by profit <small>' + R.label + '</small></h2><div class="scroll"><table><tr><th>Product</th><th class="n">Profit</th><th class="n">Trend</th><th>Do</th></tr>' +
+    best.map(function (a) { return '<tr><td>' + esc(a.product) + '<div class="muted" style="font-size:11px">' + Math.round(a.u) + ' sold' + (a.each === null ? '' : ' · ' + $(a.each, 2) + ' each') + (a.margin !== null ? ' · ' + Math.round(a.margin * 100) + '%' : '') + '</div></td><td class="n">' + $(a.profit) + '</td><td class="n">' + trendTxt(a.trend) + '</td><td>' + actPill(a.act.t) + '</td></tr>'; }).join('') + '</table></div>' +
+    doThis(best.length ? 'Your top 5 make ' + Math.round(best.slice(0, 5).reduce(function (s, a) { return s + a.share; }, 0) * 100) + '% of the profit. Never let them run out: they get the best slots and the highest pars.' : '') + '</div>';
+  // 4. categories: where each stock dollar earns most
+  var cat = {}; list.forEach(function (a) { var c = cat[a.category] || (cat[a.category] = { p: 0, c: 0, u: 0 }); c.p += a.profit; c.c += a.c; c.u += a.u; });
+  var cats = Object.keys(cat).map(function (k) { var c = cat[k]; return { k: k, p: c.p, c: c.c, roi: c.c > 0 ? c.p / c.c : 0 }; }).filter(function (c) { return c.c > 0; }).sort(function (a, b) { return b.p - a.p; });
+  var tc = cats.reduce(function (s, c) { return s + c.c; }, 0), tp = cats.reduce(function (s, c) { return s + c.p; }, 0);
+  var byRoi = cats.slice().sort(function (a, b) { return b.roi - a.roi; }), hi = byRoi[0], lo = byRoi[byRoi.length - 1];
+  h += '<div class="card"><h2>Categories <small>profit per $1 of stock</small></h2><div class="scroll"><table><tr><th>Category</th><th class="n">Profit</th><th class="n">% profit</th><th class="n">% stock $</th><th class="n">Per $1</th></tr>' +
+    cats.map(function (c) { return '<tr><td>' + esc(c.k) + '</td><td class="n">' + $(c.p) + '</td><td class="n">' + (tp ? Math.round(c.p / tp * 100) : 0) + '%</td><td class="n">' + (tc ? Math.round(c.c / tc * 100) : 0) + '%</td><td class="n">' + $(c.roi, 2) + '</td></tr>'; }).join('') + '</table></div>' +
+    doThis(hi && lo && hi !== lo ? 'Every $1 of stock earns ' + $(hi.roi, 2) + ' in ' + esc(hi.k) + ' but only ' + $(lo.roi, 2) + ' in ' + esc(lo.k) + '. When a ' + esc(lo.k) + ' item sells slowly, give its space to ' + esc(hi.k) + '.' : '') + '</div>';
+  // 5. supplier: where to buy (snacks)
+  if (sysCode === 'S') { var sup = list.filter(function (a) { return a.act.t === 'Buy cheaper'; }), allSv = list.map(function (a) { var ch = cheapest(a.product); return ch && a.unitCost && a.unitCost - ch.u > 0.03 ? { a: a, ch: ch, sv: (a.unitCost - ch.u) * a.u * 30 / R.len } : null; }).filter(function (x) { return x && x.sv >= 1; }).sort(function (x, y) { return y.sv - x.sv; });
+    var svT = allSv.reduce(function (s, x) { return s + x.sv; }, 0);
+    h += '<div class="card"><h2>Product cost and supplier <small>what you pay vs the cheapest store</small></h2>' + (allSv.length ? '<div class="scroll"><table><tr><th>Product</th><th class="n">You pay</th><th>Cheapest</th><th class="n">Saves / mo</th></tr>' +
+      allSv.slice(0, 10).map(function (x) { return '<tr><td>' + esc(x.a.product) + '</td><td class="n">' + $(x.a.unitCost, 2) + '</td><td>' + $(x.ch.u, 2) + ' <span class="muted">' + esc(x.ch.store) + '</span></td><td class="n">' + $(x.sv) + '</td></tr>'; }).join('') + '</table></div>' : '<div class="muted">You are already paying the cheapest price we have on file for your sellers.</div>') +
+      doThis(allSv.length ? 'Switching these to the cheapest store saves about ' + $(svT) + '/month. Do it on your next shopping run; the shopping list on the Restock page already picks the cheapest store.' : 'Update prices on the store_prices tab every month or two so this stays true.') + '</div>'; }
+  return h;
+}
+/* Restock rhythm: how often to go, when to go, what it costs */
+function rhythmCard() {
+  var rr = rows('restock_rhythm'); if (!rr.length) return '';
+  var gain = rr.reduce(function (s, r) { return s + n(r.gain_month); }, 0);
+  var vc = { 'Too often': 'warn', 'Too rare': 'bad', 'Low value': 'bad', 'On rhythm': '', 'No visits logged': 'warn' };
+  return '<div class="card"><h2>Restock rhythm <small>how often and when to go</small></h2>' + rr.map(function (r) {
+    return '<div class="move" style="align-items:flex-start"><div style="flex:1"><b>' + esc(r.stop) + '</b> <span class="pill ' + (vc[r.verdict] || '') + '">' + esc(r.verdict) + '</span>' +
+      '<div class="muted" style="margin-top:3px">' + (r.gap_now !== '' ? 'Now every ' + n(r.gap_now) + ' days · ' : '') + 'best every ' + n(r.rec_gap) + ' days · ' + (r.profit_per_trip !== '' ? $(r.profit_per_trip) + ' profit per trip · ' : '') + 'trip ≈ ' + $(r.trip_cost) + '</div>' +
+      '<div style="margin-top:6px">' + esc(r.action) + '</div><div class="muted" style="margin-top:4px">' + esc(r.timing) + '</div></div>' +
+      (n(r.gain_month) >= 1 ? '<div class="gain">+' + $(r.gain_month) + '<small>/mo</small></div>' : '') + '</div>'; }).join('') +
+    doThis(gain >= 1 ? 'Following these rhythms is worth about ' + $(gain) + '/month in saved fuel and time plus fewer empty spots.' : 'Your visit rhythm is about right. Keep tapping "Mark stop done" so it stays accurate.') +
+    '<div class="tip">Best rhythm = the longest gap before the products that make 20% of a stop\'s profit run out, and never a trip that refills less than 4× its cost. Trip cost (time + gas) is set on the settings tab of the sheet.</div></div>';
+}
+/* Home: the three biggest moves from every page */
+function topMovesCard() {
+  var A = allActions().slice(0, 3); if (!A.length) return '';
+  return '<div class="card"><h2>Top moves <small>full list on Optimize</small></h2>' + A.map(actionRow).join('') + '<button class="btn ghost" style="margin-top:10px;width:100%" onclick="OPT_AREA=\'all\';go(\'optimize\')">See all ' + allActions().length + ' moves</button></div>';
+}
+
+/* ======= Optimize page: every instruction in one place, colored by urgency (lemon = when convenient → red = do now) ======= */
+var OPT_AREA = 'all';
+function urgColor(a) { var v = a.v || 0; if (a.now || v >= 75) return '#f43f5e'; if (v >= 35) return '#fb923c'; if (v >= 15) return '#fbbf24'; return '#d9f046'; }
+function urgLabel(a) { var v = a.v || 0; return a.now || v >= 75 ? 'Do now' : (v >= 35 ? 'This week' : (v >= 15 ? 'Soon' : 'When convenient')); }
+/** Valid past price tests only: the product was selling before the change and had 2+ weeks after it. */
+function priceTests() { return rows('snack_price_changes').filter(function (r) { return n(r.units_per_week_before) > 0 && n(r.weeks_after) >= 2; }); }
+function priceProposals() {
+  var R = pRange(30), now = prodAgg('S', R.from, R.to), tests = priceTests(), per = 30 / R.len, out = [];
+  var up = tests.filter(function (r) { return n(r.new_price) > n(r.old_price); }), won = up.filter(function (r) { return r.result === 'More profit'; }).length;
+  var lostBy = {}; tests.forEach(function (r) { if (r.result === 'Less profit' && n(r.new_price) > n(r.old_price)) lostBy[String(r.product).toLowerCase()] = r; });
+  Object.keys(now).forEach(function (k) { var a = now[k], um = a.u * per; if (um < 15 || a.each === null || !a.price) return;
+    if (lostBy[String(a.product).toLowerCase()]) return;                       // a rise already hurt this one
+    if (a.each >= 0.6 && (a.margin === null || a.margin >= 0.45)) return;    // already earning well per item
+    var np = Math.round((a.price + 0.25) * 100) / 100, g = um * 0.9 * 0.25 - um * 0.1 * a.each; if (g < 3) return;
+    out.push({ product: a.product, now: a.price, to: np, each: a.each, um: um, v: g }); });
+  tests.forEach(function (r) { if (r.result === 'Less profit' && Math.abs(n(r.new_price) - n(r.old_price)) >= 0.1 && n(r.weeks_after) >= 3 && n(r.profit_per_week_before) - n(r.profit_per_week_after) >= 2) out.push({ product: r.product, machine: r.machine, now: n(r.new_price), to: n(r.old_price), back: true, v: Math.max(0, (n(r.profit_per_week_before) - n(r.profit_per_week_after)) * 4.3) }); });
+  out.sort(function (a, b) { return b.v - a.v; });
+  return { list: out, won: won, tried: up.length };
+}
+/** Collects every action from every area. */
+function allActions() {
+  var A = [], R = pRange(30);
+  // products and tech
+  [['S', 'Products'], ['V', 'Tech']].forEach(function (x) { var list = prodActions(prodAgg(x[0], R.from, R.to), prodAgg(x[0], R.pfrom, R.pto), R, x[0]);
+    list.filter(function (a) { return a.act.t !== 'Keep' && a.act.t !== 'Buy cheaper' && a.act.v >= 5; }).sort(function (a, b) { return b.act.v - a.act.v; }).slice(0, 12).forEach(function (a) { A.push({ area: x[1], what: a.product, tag: a.act.t, txt: a.act.txt, v: a.act.v }); });
+    if (x[0] === 'S') { var sv = list.filter(function (a) { return a.act.t === 'Buy cheaper'; }), tot = 0, names = [];
+      list.forEach(function (a) { var ch = cheapest(a.product); if (ch && a.unitCost && a.unitCost - ch.u > 0.03) { var s = (a.unitCost - ch.u) * a.u * per30(R); if (s >= 1) { tot += s; names.push(a.product); } } });
+      if (tot >= 3) A.push({ area: 'Buying', what: 'Buy from the cheapest store', tag: 'Buy cheaper', txt: names.length + ' products cost less elsewhere (' + names.slice(0, 3).join(', ') + (names.length > 3 ? '…' : '') + '). Use the shopping list on the Restock page, which already picks the cheapest store.', v: tot }); } });
+  // prices
+  var pp = priceProposals();
+  pp.list.slice(0, 8).forEach(function (p) { A.push({ area: 'Prices', what: p.product + (p.machine ? ' · ' + p.machine : ''), tag: p.back ? 'Undo price' : 'Raise price',
+    txt: p.back ? 'Put it back to ' + $(p.to, 2) + ': the rise to ' + $(p.now, 2) + ' is earning less a week.' : 'Raise ' + $(p.now, 2) + ' → ' + $(p.to, 2) + '. Only ' + $(p.each, 2) + ' profit each on about ' + Math.round(p.um) + ' sold a month. ' + (pp.tried ? pp.won + ' of your ' + pp.tried + ' past price rises earned more.' : ''), v: p.v }); });
+  // restock
+  rows('next_restock').forEach(function (s) { if (day(s.next_visit) <= day(D.now) && !s.skipped) A.push({ area: 'Restock', what: s.stop, tag: 'Restock today', now: n(s.profit_at_risk) >= 5, txt: 'Due today: ' + n(s.units_to_bring) + ' items, about ' + $(s.est_cost) + ' of stock, refills about ' + $(s.refill_profit) + ' profit. Packing list is on the Restock page.', v: n(s.refill_profit) * 0.3 }); });
+  rows('restock_rhythm').forEach(function (r) { if (r.verdict === 'On rhythm' || n(r.gain_month) < 1) return; A.push({ area: 'Restock', what: r.stop, tag: r.verdict, txt: r.action + ' ' + r.timing, v: n(r.gain_month) }); });
+  // tech machine
+  var lost = rows('tech_lost_sales'), lp = lost.reduce(function (s, r) { return s + n(r.lost_profit_per_week); }, 0), empty = rows('tech_slots').filter(function (r) { return r.status === 'Empty'; });
+  if (empty.length) A.push({ area: 'Tech', what: empty.length + ' empty tech slots', tag: 'Fill now', now: true, txt: 'Fill ' + empty.map(function (r) { return '#' + r.slot + ' ' + r.product; }).slice(0, 5).join(', ') + (empty.length > 5 ? '…' : '') + '. Empty slots are losing about ' + $(lp) + ' profit a week.', v: lp * 4.3 });
+  rows('tech_phantom').filter(function (r) { return r.status === 'Likely empty'; }).forEach(function (r) { A.push({ area: 'Tech', what: 'Aisle ' + r.aisle + ' ' + r.product, tag: 'Count it', now: true, txt: 'The machine says ' + r.tech_stock + ' left but ' + r.why + '. Open it, count, and reload.', v: n(r.cost_at_risk) * 2 }); });
+  var lay = rows('tech_layout').filter(function (r) { return n(r.change) !== 0; });
+  if (lay.length) A.push({ area: 'Tech', what: 'Aisle layout', tag: 'Rearrange', txt: lay.map(function (r) { var c = n(r.change); return (c > 0 ? 'give ' + c + ' more aisle' + (c > 1 ? 's' : '') + ' to ' : 'take ' + (-c) + ' aisle' + (c < -1 ? 's' : '') + ' from ') + r.category; }).join(', ') + ', to match what sells. Do it on the next reload.', v: 8 });
+  // unpaid orders and count corrections
+  if (rows('cooler_billing').length) { var up = unpaidStats(30); if (up.U >= 10) A.push({ area: 'Machines', what: 'Unpaid orders', tag: 'Plug the leak', now: up.pct >= 0.03, txt: $(up.U) + ' of product (' + Math.round(up.pct * 1000) / 10 + '% of sales) left unpaid in 30 days' + (up.list[0] ? ', most at ' + up.list[0].m : '') + '. Ask the platform to raise the card pre-authorization hold and retry unpaid orders.', v: up.U * 0.6 }); }
+  if (rows('cooler_stock_stat').length) { var cs = corrStats(); if (cs.pct >= 0.05 && cs.top.length) A.push({ area: 'Products', what: 'Count corrections', tag: 'Check counts', txt: Math.round(cs.A) + ' items recounted in 30 days (' + Math.round(cs.pct * 100) + '% of sales). Worst: ' + cs.top.slice(0, 3).map(function (r) { return r.p; }).join(', ') + '. Give them one clear shelf spot and have the restocker note more or fewer than expected.', v: cs.A * 0.5 }); }
+  // machines that went quiet
+  rows('alerts').forEach(function (a) { if (/quiet|no sale|offline/i.test(a.kind + ' ' + a.message)) A.push({ area: 'Machines', what: a.machine || a.kind, tag: 'Check machine', now: a.severity === 'high', txt: a.message, v: n(a.value) }); });
+  A.forEach(function (a) { a.color = urgColor(a); a.when = urgLabel(a); a.rank = (a.now ? 1000 : 0) + (a.v || 0); });
+  return A.sort(function (a, b) { return b.rank - a.rank; });
+}
+function per30(R) { return 30 / R.len; }
+function actionRow(a, i) {
+  return '<div class="opt" style="--u:' + a.color + '"><div class="opt-top"><span class="num" style="color:' + a.color + ';border-color:' + a.color + '">' + (i + 1) + '</span><div style="flex:1;min-width:0"><b>' + esc(a.what) + '</b><div class="opt-tags"><span class="pill" style="color:' + a.color + ';border-color:' + a.color + ';background:transparent">' + esc(a.when) + '</span> <span class="muted">' + esc(a.area) + ' · ' + esc(a.tag) + '</span></div></div>' +
+    (a.v >= 1 ? '<div class="gain" style="color:' + a.color + '">' + $(a.v) + '<small>/mo</small></div>' : '') + '</div><div class="opt-txt">' + esc(a.txt) + '</div></div>';
+}
+function pageOptimize() {
+  var A = allActions(), areas = ['all', 'Restock', 'Tech', 'Products', 'Prices', 'Buying', 'Machines'].filter(function (x) { return x === 'all' || A.some(function (a) { return a.area === x; }); });
+  var L = OPT_AREA === 'all' ? A : A.filter(function (a) { return a.area === OPT_AREA; });
+  var tot = A.reduce(function (s, a) { return s + (a.v || 0); }, 0), now = A.filter(function (a) { return a.when === 'Do now'; }).length;
+  var h = '<div class="kpis">' + kpi('Worth doing', $(tot), 'a month if you act on everything below') + kpi('Do now', String(now), now ? 'red items: empty slots, due stops, big leaks' : 'nothing urgent') + '</div>';
+  h += '<div class="seg">' + areas.map(function (x) { var c = x === 'all' ? A.length : A.filter(function (a) { return a.area === x; }).length; return '<button class="' + (OPT_AREA === x ? 'on' : '') + '" onclick="OPT_AREA=\'' + x + '\';render()">' + (x === 'all' ? 'All' : x) + ' ' + c + '</button>'; }).join('') + '</div>';
+  h += '<div class="legend"><i style="background:#d9f046"></i>When convenient<i style="background:#fbbf24"></i>Soon<i style="background:#fb923c"></i>This week<i style="background:#f43f5e"></i>Do now</div>';
+  h += L.length ? L.map(actionRow).join('') : '<div class="card muted">Nothing to change here right now.</div>';
+  h += '<div class="tip" style="margin:10px 4px">Ranked by urgency, then by dollars a month. Dollar figures are estimates from your own last 30 days. This list refreshes every 10 minutes.</div>';
+  return h;
+}
+/* Proposed price changes card for the Products page (replaces the old "did they pay off" table) */
+function priceCard() {
+  var pp = priceProposals(), L = pp.list.slice(0, 8);
+  return '<div class="card"><h2>Proposed price changes <small>' + (pp.tried ? pp.won + ' of ' + pp.tried + ' past rises earned more' : 'based on your sales') + '</small></h2>' + (L.length ? '<div class="scroll"><table><tr><th>Product</th><th class="n">Now → new</th><th class="n">Gain / mo</th></tr>' +
+    L.map(function (p) { return '<tr><td>' + esc(p.product) + '<div class="muted" style="font-size:11px">' + (p.back ? 'undo: the last rise earned less' + (p.machine ? ' · ' + esc(p.machine) : '') : $(p.each, 2) + ' profit each · ' + Math.round(p.um) + ' sold a month') + '</div></td><td class="n">' + $(p.now, 2) + ' → <b>' + $(p.to, 2) + '</b></td><td class="n">+' + $(p.v) + '</td></tr>'; }).join('') + '</table></div>' : '<div class="muted">No price changes worth making right now.</div>') +
+    doThis(L.length ? 'Make these changes on the cooler platform, then leave them for 3 weeks before judging. The gain assumes 1 in 10 buyers stops buying at the new price.' : '') + '</div>';
+}
+/* Budget planner: how far ahead to buy, and where, for the money you have */
+var BUDGET = null;
+function budgetCard() {
+  if (BUDGET === null) { var so = rows('club_orders').map(function (r) { return n(r.items_subtotal); }).filter(function (x) { return x > 0; });
+    BUDGET = n(store('budget')) || (so.length ? Math.round(so.reduce(function (a, b) { return a + b; }, 0) / so.length / 25) * 25 : 300); }
+  var opts = [2, 4, 7, 14, 21].map(shopCompute), fit = opts.filter(function (o) { return o.total <= BUDGET; }).pop(), next = fit ? opts[opts.indexOf(fit) + 1] : opts[0];
+  var label = function (o) { return o.days < 7 ? 'the next ' + o.days + ' days' : (o.days / 7) + ' week' + (o.days > 7 ? 's' : ''); };
+  var up = {}, R = pRange(30), pr = prodAgg('S', R.from, R.to); Object.keys(pr).forEach(function (k) { if (pr[k].each !== null) up[String(pr[k].product).toLowerCase()] = pr[k].each; });
+  var items = function (o) { return o.lines.filter(function (L) { return L.cost && L.store && !/wait/.test(L.note || ''); }).map(function (L) { return { p: L.p, need: L.q, packs: L.packs, size: L.size, cost: L.cost, store: L.store, ppd: (up[String(L.p).toLowerCase()] || 0.5) * L.q / Math.max(L.cost, 0.5) }; }); };
+  var h = '<div class="card"><h2>Buy with a budget <small>how far ahead, and where</small></h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><label class="muted">Money for this order: $<input type="number" min="0" step="25" value="' + BUDGET + '" style="width:90px" onchange="BUDGET=Number(this.value)||0;store(\'budget\',BUDGET);render()"></label><span class="muted">' + opts.map(function (o) { return label(o).replace('the next ', '') + ' ' + $(o.total); }).join(' · ') + '</span></div>';
+  if (!fit) { var base = items(opts[0]).sort(function (a, b) { return b.ppd - a.ppd; }), spent = 0, pick = [];
+    base.forEach(function (x) { if (spent + x.cost <= BUDGET) { spent += x.cost; pick.push(x); } });
+    return h + '<div class="muted" style="margin-bottom:8px">' + $(BUDGET) + ' does not cover the next 2 days (' + $(opts[0].total) + '). These earn the most per dollar, so buy them first.</div>' + budgetTable(pick) + doThis('Spend the ' + $(spent) + ' on this list; the rest can wait until more sales come in.') + '</div>'; }
+  var it = items(fit).sort(function (a, b) { return a.store.localeCompare(b.store) || b.cost - a.cost; });
+  h += '<div class="kpis">' + kpi('Covers', label(fit), Object.keys(fit.byStore).map(function (s) { return esc(s) + ' ' + $(fit.byStore[s].cost); }).join(' · ')) + kpi('Total', $(fit.total), 'with delivery and tip') + '</div>' + budgetTable(it);
+  return h + doThis('Buy for ' + label(fit) + '.' + (next && next !== fit ? ' Covering ' + label(next) + ' would need ' + $(next.total) + '.' : '') + ' Bigger orders mean fewer delivery fees, but keep cash free: about 2 weeks of stock is the sweet spot. When you are ready, say "order it" and the assistant fills the carts at these stores; the owner just checks out.') + '</div>';
+}
+function budgetTable(items) { return '<div class="scroll"><table><tr><th>Product</th><th class="n">Buy</th><th class="n">Cost</th></tr>' + items.map(function (x) {
+  return '<tr><td>' + esc(x.p) + '<div class="muted" style="font-size:11px">' + esc(x.store) + ' · need ' + x.need + '</div></td><td class="n">' + (x.size > 1 ? '<b>' + x.packs + '</b> × ' + x.size : x.need) + '</td><td class="n">' + $(x.cost, 2) + '</td></tr>'; }).join('') + '</table></div>'; }
+
+
+/* ======= Cooler unpaid orders and count corrections (pulled from Cooler's merchant site) ======= */
+function unpaidStats(days) { var t = day(D.now), from = addDays(t, -(days - 1)), by = {}, U = 0, G = 0;
+  rows('cooler_billing').forEach(function (r) { if (r.date < from || r.date > t) return; var b = by[r.machine] || (by[r.machine] = { m: r.machine, u: 0, g: 0 }); b.u += n(r.unpaid); b.g += n(r.gross_sales); U += n(r.unpaid); G += n(r.gross_sales); });
+  return { U: U, G: G, pct: G ? U / G : 0, list: Object.keys(by).map(function (k) { return by[k]; }).filter(function (b) { return b.u > 0; }).sort(function (a, b) { return b.u - a.u; }) }; }
+function unpaidCard() { if (!rows('cooler_billing').length) return '';
+  var a = unpaidStats(30), w = unpaidStats(7);
+  return '<div class="card"><h2>Unpaid orders <small>taken but never paid · last 30 days</small></h2><div class="kpis">' + kpi('Unpaid', $(a.U), Math.round(a.pct * 1000) / 10 + '% of snack and drink sales') + kpi('Last 7 days', $(w.U), Math.round(w.pct * 1000) / 10 + '%') + '</div>' +
+    (a.list.length ? '<div class="scroll"><table><tr><th>Machine</th><th class="n">Unpaid</th><th class="n">% of sales</th></tr>' + a.list.map(function (b) { return '<tr><td>' + esc(b.m) + '</td><td class="n">' + $(b.u) + '</td><td class="n">' + (b.g ? Math.round(b.u / b.g * 1000) / 10 : 0) + '%</td></tr>'; }).join('') + '</table></div>' : '') +
+    doThis(a.pct >= 0.02 ? 'That is about ' + $(a.U) + ' a month of product leaving unpaid. Ask the platform to raise the card pre-authorization hold (the amount held when the door opens) and whether unpaid orders are retried. Watch this number drop after.' : 'Unpaid orders are low. No action needed.') + '</div>'; }
+function corrStats() { var L = rows('cooler_stock_stat').map(function (r) { return { p: r.product, s: n(r.sales), a: n(r.adjusted), r: n(r.restocked), d: n(r.disposed) }; });
+  var S = L.reduce(function (x, r) { return x + r.s; }, 0), A = L.reduce(function (x, r) { return x + r.a; }, 0);
+  return { S: S, A: A, pct: S ? A / S : 0, top: L.filter(function (r) { return r.s >= 5 && r.a > 0; }).sort(function (x, y) { return y.a - x.a; }).slice(0, 8), D: L.reduce(function (x, r) { return x + r.d; }, 0) }; }
+function correctionsCard() { if (!rows('cooler_stock_stat').length) return '';
+  var c = corrStats();
+  return '<div class="card"><h2>Count corrections <small>items recounted at restock · last 30 days</small></h2><div class="kpis">' + kpi('Corrected', String(Math.round(c.A)), Math.round(c.pct * 1000) / 10 + '% of ' + Math.round(c.S) + ' sold') + kpi('Thrown away', String(Math.round(c.D)), 'expired or damaged') + '</div>' +
+    (c.top.length ? '<div class="scroll"><table><tr><th>Product</th><th class="n">Corrected</th><th class="n">% of sold</th></tr>' + c.top.map(function (r) { return '<tr><td>' + esc(r.p) + '</td><td class="n">' + Math.round(r.a) + '</td><td class="n">' + Math.round(r.a / r.s * 100) + '%</td></tr>'; }).join('') + '</table></div>' : '') +
+    doThis(c.pct >= 0.05 ? 'When the restocker has to fix the count often, either the camera is missing sales or items are disappearing. For the top ones above: keep each one in a single, clear spot on the shelf, face labels forward, and ask the restocker to note whether they had more or fewer than the machine said.' : 'Counts are accurate. Nothing to fix.') + '</div>'; }
+
+function render() {
+  document.getElementById('nav').innerHTML = TABS.map(function (t) { return '<button class="' + (TAB === t[0] || (TAB === 'mach' && t[0] === 'sales') ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')"><svg viewBox="0 0 24 24">' + ICONS[t[0]] + '</svg>' + t[1] + '</button>'; }).join('');
+  var f = { home: pageHome, restock: pageRestock, sales: pageSales, products: pageProducts, tech: pageTech, optimize: pageOptimize, money: pageMoney, mach: pageMach }[TAB];
+  try { document.getElementById('view').innerHTML = f(); } catch (e) { document.getElementById('view').innerHTML = '<div class="err">Something went wrong drawing this page: ' + esc(e.message) + '</div>'; }
+  var s = D.status || {}, last = s.last_sync || '', mins = last ? Math.round((new Date(D.now.replace(' ', 'T')) - new Date(last.replace(' ', 'T'))) / 6e4) : null, el = document.getElementById('fresh');
+  el.textContent = last ? 'Sample snapshot · machines checked ' + mins + ' min before' + ' · data through ' + niceDate(s.data_through) : 'Not synced yet';
+  el.className = 'fresh' + (mins !== null && mins > 90 ? ' stale' : '');
+}
+/* Demo build: the live app asks Google Apps Script for this data every 5 minutes; here it is one sample file. */
+function load() {
+  fetch('data.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { D = d; var h = location.hash.slice(1); if (TABS.some(function (t) { return t[0] === h; })) TAB = h; render(); })
+    .catch(function (e) { document.getElementById('view').innerHTML = '<div class="err">Couldn\u2019t load the sample data: ' + esc(e.message) + '</div>'; });
+}
+window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (D && TABS.some(function (t) { return t[0] === h; })) go(h); });
+load();
+</script>
+</body>
+</html>
